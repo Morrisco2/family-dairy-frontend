@@ -30,18 +30,19 @@ const Notification = ({ notification, onRead, onDismiss }) => {
       ${notification.status === "read" ? "bg-transparent" : "bg-[#D0DDED]"}`}
     >
       <div className="flex justify-between items-start gap-3">
-        <button type="button" className="text-left flex-1" onClick={openDetails}><b>{notification.title}</b>
-          <p className="text-gray-500 mt-1">
-            {notification.text.length > 85 ? `${notification.text.slice(0, 85)}...` : notification.text}
-          </p>
-          <p className="text-gray-400 text-sm mt-1">{created}</p>
+        <button type="button" className="text-left flex-1" onClick={openDetails}>
+          <b>{notification.title}</b> <br />
+          <small className="text-gray-600 mt-1">
+            {notification.text.length > 55 ? `${notification.text.slice(0, 55)}...` : notification.text}
+          </small><br />
+          <small className="text-gray-400 text-sm mt-1">{created}</small>
         </button>
         <button type="button" aria-label="Open notification" className="text-xl" onClick={openDetails}>
           <FaEllipsisH />
         </button>
       </div>
     </div>
-    {open && <div className="fixed inset-0 bg-black/50 z-[999] flex justify-center items-center px-4" role="dialog" aria-modal="true">
+    {open && <div className="fixed inset-0 bg-black/50 z-[999] animate-modal flex justify-center items-center px-4" role="dialog" aria-modal="true">
       <div className="bg-[#E9F1FA] py-4 px-4 w-full max-w-sm rounded-2xl flex flex-col gap-4">
         <div className="flex justify-between">
           <h2 className="text-lg font-semibold text-[#2E5E99]">{notification.title}</h2>
@@ -54,7 +55,7 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         </div>
       </div>
     </div>}
-    {confirmDelete && <div className="fixed inset-0 bg-black/60 z-[1000] flex justify-center items-center px-5">
+    {confirmDelete && <div className="fixed animate-modal inset-0 bg-black/60 z-[1000] flex justify-center items-center px-5">
       <div className="bg-[#E9F1FA] p-4 rounded-2xl w-full max-w-sm flex flex-col gap-4">
         <p className="text-gray-600">Are you sure you want to delete this notification?</p>
         <div className="flex gap-3 justify-end">

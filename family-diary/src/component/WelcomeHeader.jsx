@@ -39,18 +39,50 @@ const WelcomeHeader = () => {
   //   };
   // }, []);
 
-  useEffect(() => {
+
+useEffect(() => {
   const handleNewNotification = async () => {
-      const handleNewNotification = async () => {
-      try {
-        const response = await apiFetch(`${baseUrl}/notifications/unread-count`);
-        const result = await response.json();
-        if (response.ok && result.success) setData((prev) => prev ? { ...prev, notificationCount: result.data.count } : prev);
-      } catch (error) { console.error("Unable to refresh notification count:", error); }
-    };
+    try {
+      console.log("New notification event received!");
+
+      const response = await apiFetch(
+        `${baseUrl}/notifications/unread-count`
+      );
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        setData((prev) => ({
+          ...(prev || {}),
+          notificationCount: result.data.count
+        }));
+
+        console.log(
+          "Unread notification count updated:",
+          result.data.count
+        );
+      }
+
+    } catch (error) {
+      console.error(
+        "Unable to refresh notification count:",
+        error
+      );
+    }
   };
 
+  const handleConnect = () => {
+    console.log("Socket connected:", socket.id);
+  };
+
+  const handleConnectError = (error) => {
+    console.error("Socket connection error:", error.message);
+  };
+
+  // Register listeners before connecting
   socket.on("newNotification", handleNewNotification);
+  socket.on("connect", handleConnect);
+  socket.on("connect_error", handleConnectError);
 
   if (!socket.connected) {
     socket.connect();
@@ -58,8 +90,14 @@ const WelcomeHeader = () => {
 
   return () => {
     socket.off("newNotification", handleNewNotification);
+    socket.off("connect", handleConnect);
+    socket.off("connect_error", handleConnectError);
+
+    // Do not disconnect the shared socket here.
   };
+
 }, []);
+
 
 
   // FETCH AUTHENTICATED USER DATA
@@ -89,6 +127,8 @@ const WelcomeHeader = () => {
           const countResponse = await apiFetch(`${baseUrl}/notifications/unread-count`);
           const countResult = await countResponse.json();
           if (!ignore && countResponse.ok && countResult.success) {
+            console.log("notification count respones ia: ", countResponse.data);
+            
             setData((prev) => prev ? { ...prev, notificationCount: countResult.data.count } : prev);
           }
         }
