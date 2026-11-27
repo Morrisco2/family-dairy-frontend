@@ -70,17 +70,23 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         setConfirmMember(false);
         setOpen(false);
 
-        setShowAlert((prev)=>({
-          ...prev, show:true,
+        setShowAlert((prev) => ({
+          ...prev, show: true,
           message: res.message,
-          status:'success'
+          status: 'success'
         }))
+
 
 
       }
 
     } catch (error) {
       console.error("Error confirming member:", error);
+      setShowAlert((prev) => ({
+        ...prev, show: true,
+        message: error.message,
+        status: 'failed'
+      }))
     } finally {
       setBusy(false);
     }
@@ -157,7 +163,7 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         message={showAlert.message}
         status={showAlert.status}
         duration={4000}
-        onClose={()=>setShowAlert((prev)=>({...prev, show:false}))}
+        onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
 
       />
     )}
