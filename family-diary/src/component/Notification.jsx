@@ -23,6 +23,8 @@ const Notification = ({ notification, onRead, onDismiss }) => {
       } catch (e) { console.error(e); }
     }
   };
+  console.log('notification is: ', notification);
+  
   const remove = async () => {
     try {
       setBusy(true);
