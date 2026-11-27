@@ -3,6 +3,7 @@ import { FaEllipsisH, FaTimes } from "react-icons/fa";
 import { dismissNotification, markNotificationRead } from "../utilities/notificationFetch";
 import baseUrl from "../utilities/BaseURL";
 import { apiFetch } from "../utilities/apiRequest";
+import AlertToaster from "./toasters/AlertToaster";
 
 const Notification = ({ notification, onRead, onDismiss }) => {
   const [open, setOpen] = useState(false);
@@ -10,8 +11,13 @@ const Notification = ({ notification, onRead, onDismiss }) => {
   const [busy, setBusy] = useState(false);
   const [confirmMember, setConfirmMember] = useState(false)
   const [rejectMember, setRejectMember] = useState(false)
-  const [senderId, setSenderId] = useState({senderId:null})
-  
+  const [senderId, setSenderId] = useState({ senderId: null })
+  const [showAlert, setShowAlert] = useState({
+    show: false,
+    message: '',
+    status: ''
+  })
+
 
   const created = notification.createdAt ? new Date(notification.createdAt).toLocaleString() : "";
   const openDetails = async () => {
@@ -23,8 +29,7 @@ const Notification = ({ notification, onRead, onDismiss }) => {
       } catch (e) { console.error(e); }
     }
   };
-  console.log('notification is: ', notification);
-  
+
   const remove = async () => {
     try {
       setBusy(true);
@@ -40,28 +45,46 @@ const Notification = ({ notification, onRead, onDismiss }) => {
   }
 
   const handleConfirmMember = async () => {
-    setSenderId((prev)=>({...prev, senderId:notification.sender}))
-    console.log(notification.sender);
-    
+    try {
+      setBusy(true);
 
-    const confirm = await apiFetch(
-      `${baseUrl}/family/leader/confirm-member`,
-      {
-        method: 'POST',
-        credentials: 'include',
-        Headers:{
-          'content-type': 'application/json'
-        },
-        body: JSON.stringify(senderId)
+      const senderId = notification.sender;
+
+      const confirm = await apiFetch(
+        `${baseUrl}/family/leader/confirm-member`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ senderId }),
+        }
+      );
+
+      const res = await confirm.json();
+
+      console.log("Response from confirming member:", res);
+
+      if (res.status === 'success') {
+        setConfirmMember(false);
+        setOpen(false);
+
+        setShowAlert((prev)=>({
+          ...prev, show:true,
+          message: res.message,
+          status:'success'
+        }))
+
+
       }
 
-      
-    )
-
-    const res = await confirm.json()
-    console.log("respones from confirmaing member is: ", res);
-    
-  }
+    } catch (error) {
+      console.error("Error confirming member:", error);
+    } finally {
+      setBusy(false);
+    }
+  };
   return <div>
     <div className={`px-3 py-4 flex flex-col gap-2 rounded-2xl 
       ${notification.status === "read" ? "bg-transparent" : "bg-[#D0DDED]"}`}
@@ -93,8 +116,8 @@ const Notification = ({ notification, onRead, onDismiss }) => {
           )}
           {notification.confirmMember && (
             <div className="flex gap-3">
-                <button type="button" onClick={() => setRejectMember(true)} className="bg-red-500 text-white px-3 py-1 rounded-lg">Reject</button>
-                <button type="button" onClick={() => setConfirmMember(true)} className="bg-[#2E5E99] text-white px-3 py-1 rounded-lg">Confirm</button>
+              <button type="button" onClick={() => setRejectMember(true)} className="bg-red-500 text-white px-3 py-1 rounded-lg">Reject</button>
+              <button type="button" onClick={() => setConfirmMember(true)} className="bg-[#2E5E99] text-white px-3 py-1 rounded-lg">Confirm</button>
             </div>
           )}
         </div>
@@ -127,6 +150,17 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         </div>
       </div>
     </div>}
+
+    {showAlert.show && (
+      <AlertToaster
+        show={showAlert.show}
+        message={showAlert.message}
+        status={showAlert.status}
+        duration={4000}
+        onClose={()=>setShowAlert((prev)=>({...prev, show:false}))}
+
+      />
+    )}
 
   </div>;
 };
