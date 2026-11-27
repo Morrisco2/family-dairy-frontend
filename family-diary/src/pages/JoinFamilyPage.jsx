@@ -170,7 +170,6 @@ const JoinFamilyPage = () => {
 
         )}
 
-        {/* REUSABLE PAGINATION */}
         {!loading && !error && data.length > 0 && (
           <Pagination
             pagination={pagination}

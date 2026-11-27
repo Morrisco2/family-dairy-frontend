@@ -1,16 +1,11 @@
 import React, { useMemo, useState, useCallback } from "react";
-import { FaEdit, FaTrash } from "react-icons/fa";
 import EventForm from "../component/forms/EventForm";
-import BackgroundGradient from "../utilities/BackgroundGradient";
-import WelcomeHeader from "../component/WelcomeHeader";
 import PageTitleCard from "../component/PageTitleCard";
 import TotalValueCard from "../component/TotalValueCard";
 import PageTitleSkeleton from "../component/loaders/skeletonComponent/PageTitleSkeleton";
 import TotalCardSkeleton from "../component/loaders/skeletonComponent/TotalCardSkeleton";
-import EventList from "../component/EventList";
 import eventsDemoData from "../utilities/eventsDemoData";
 import ListSkeleton from "../component/loaders/skeletonComponent/ListSkeleton";
-import { useNavigate } from "react-router-dom";
 import EmptyFamilySearch from "../component/EmptyFamilySearch";
 import SearchBar from "../component/SearchBar";
 import EventSection from "../component/EventsAndModals/EventSection";
@@ -55,9 +50,7 @@ const EventsPage = () => {
 
   return (
     <div className="min-h-screen px-4 py-3 pb-20 flex flex-col gap-5">
-      <div>
-        <WelcomeHeader />
-      </div>
+
       <div>
         {loaded ? (
           <PageTitleCard

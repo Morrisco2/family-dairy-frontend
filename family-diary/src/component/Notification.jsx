@@ -6,6 +6,11 @@ const Notification = ({ notification, onRead, onDismiss }) => {
   const [open, setOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmMember, setConfirmMember] = useState(false)
+  const [rejectMember, setRejectMember] = useState(false)
+  console.log("the notifications are: ", notification);
+  
+
   const created = notification.createdAt ? new Date(notification.createdAt).toLocaleString() : "";
   const openDetails = async () => {
     setOpen(true);
@@ -25,6 +30,14 @@ const Notification = ({ notification, onRead, onDismiss }) => {
       setOpen(false);
     } catch (e) { console.error(e); } finally { setBusy(false); }
   };
+
+  const handleRejectMember = async () => {
+    alert("member rejected")
+  }
+
+  const handleConfirmMember = async () => {
+    alert("member added to family")
+  }
   return <div>
     <div className={`px-3 py-4 flex flex-col gap-2 rounded-2xl 
       ${notification.status === "read" ? "bg-transparent" : "bg-[#D0DDED]"}`}
@@ -51,7 +64,15 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         <p className="text-gray-600 whitespace-pre-wrap">{notification.text}</p>
         <div className="flex justify-between items-center">
           <small className="text-gray-500">{created}</small>
-          <button type="button" onClick={() => setConfirmDelete(true)} className="bg-red-500 text-white px-3 py-1 rounded-lg">Delete</button>
+          {!notification.confirmMember && (
+            <button type="button" onClick={() => setConfirmDelete(true)} className="bg-red-500 text-white px-3 py-1 rounded-lg">Delete</button>
+          )}
+          {notification.confirmMember && (
+            <div className="flex gap-3">
+                <button type="button" onClick={() => setRejectMember(true)} className="bg-red-500 text-white px-3 py-1 rounded-lg">Reject</button>
+                <button type="button" onClick={() => setConfirmMember(true)} className="bg-[#2E5E99] text-white px-3 py-1 rounded-lg">Confirm</button>
+            </div>
+          )}
         </div>
       </div>
     </div>}
@@ -64,6 +85,25 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         </div>
       </div>
     </div>}
+    {rejectMember && <div className="fixed animate-modal inset-0 bg-black/60 z-[1000] flex justify-center items-center px-5">
+      <div className="bg-[#E9F1FA] p-4 rounded-2xl w-full max-w-sm flex flex-col gap-4">
+        <p className="text-gray-600">Are you sure you want to reject this member?</p>
+        <div className="flex gap-3 justify-end">
+          <button type="button" onClick={() => setRejectMember(false)} className="bg-[#D0DDED] text-[#2E5E99] px-3 py-1 rounded-lg">Cancel</button>
+          <button type="button" disabled={busy} onClick={handleRejectMember} className="bg-red-500 text-white px-3 py-1 rounded-lg disabled:opacity-50">{busy ? "Rejecting..." : "Reject"}</button>
+        </div>
+      </div>
+    </div>}
+    {confirmMember && <div className="fixed animate-modal inset-0 bg-black/60 z-[1000] flex justify-center items-center px-5">
+      <div className="bg-[#E9F1FA] p-4 rounded-2xl w-full max-w-sm flex flex-col gap-4">
+        <p className="text-gray-600">Are you sure you want to add this member to your family?</p>
+        <div className="flex gap-3 justify-end">
+          <button type="button" onClick={() => setConfirmMember(false)} className="bg-[#D0DDED] text-[#2E5E99] px-3 py-1 rounded-lg">Cancel</button>
+          <button type="button" disabled={busy} onClick={handleConfirmMember} className="bg-[#2E5E99] text-white px-3 py-1 rounded-lg disabled:opacity-50">{busy ? "Adding..." : "Add Member"}</button>
+        </div>
+      </div>
+    </div>}
+
   </div>;
 };
 export default Notification;

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import Notification from "../component/Notification";
 import PageTitleCard from "../component/PageTitleCard";
+import Pagination from "../component/Pagination";
 
 import {
   fetchNotifications,
@@ -17,8 +18,13 @@ const PUSH_PROMPT_KEY = "familyDiary_pushPromptDecision";
 
 const NotificationPage = () => {
   const [items, setItems] = useState([]);
-  const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(1);
+ const [pagination, setPagination] = useState({
+  currentPage: 1,
+  totalPages: 1,
+  totalItems: 0,
+  hasNextPage: false,
+  hasPrevPage: false
+});
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -59,23 +65,32 @@ const NotificationPage = () => {
   }, []);
 
   // LOAD NOTIFICATIONS
-  const load = useCallback(async (requestedPage = 1) => {
-    try {
-      setLoading(true);
-      setError("");
+const load = useCallback(async (requestedPage = 1) => {
+  try {
+    setLoading(true);
+    setError("");
 
-      const result = await fetchNotifications(requestedPage);
+    const result = await fetchNotifications(requestedPage);
 
-      setItems(result.notifications || []);
-      setPage(result.page || requestedPage);
-      setPages(result.pages || 1);
+    const currentPage = result.page || requestedPage;
+    const totalPages = result.pages || 1;
 
-    } catch (e) {
-      setError(e.message || "Unable to load notifications");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    setItems(result.notifications || []);
+
+    setPagination({
+      currentPage,
+      totalPages,
+      totalItems: result.totalItems ?? result.total ?? (totalPages > 1 ? totalPages : (result.notifications || []).length),
+      hasNextPage: currentPage < totalPages,
+      hasPrevPage: currentPage > 1
+    });
+
+  } catch (e) {
+    setError(e.message || "Unable to load notifications");
+  } finally {
+    setLoading(false);
+  }
+}, []);
 
   // SOCKET.IO
   useEffect(() => {
@@ -235,31 +250,14 @@ const handleEnablePush = async () => {
       </div>
 
       {/* PAGINATION */}
-      {!loading && pages > 1 && (
-        <div className="flex justify-between items-center">
-
-          <button
-            disabled={page <= 1}
-            onClick={() => load(page - 1)}
-            className="px-3 py-2 rounded bg-[#D0DDED] disabled:opacity-40"
-          >
-            Previous
-          </button>
-
-          <span className="text-sm text-gray-500">
-            Page {page} of {pages}
-          </span>
-
-          <button
-            disabled={page >= pages}
-            onClick={() => load(page + 1)}
-            className="px-3 py-2 rounded bg-[#D0DDED] disabled:opacity-40"
-          >
-            Next
-          </button>
-
-        </div>
-      )}
+  {/* PAGINATION */}
+{!loading && pagination.totalPages > 1 && (
+  <Pagination
+    pagination={pagination}
+    onPageChange={load}
+    className="pb-4"
+  />
+)}
 
       {/* FIRST-VISIT PUSH NOTIFICATION MODAL */}
       {showPushModal && (

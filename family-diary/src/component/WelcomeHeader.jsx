@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { FaRegBell, FaImage } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
@@ -8,8 +8,43 @@ import baseUrl from "../utilities/BaseURL";
 import AlertToaster from "./toasters/AlertToaster";
 import socket from "../utilities/socket";
 
-const WelcomeHeader = () => {
+const AnimatedNotificationCount = ({ count }) => {
+  const [current, setCurrent] = useState(count);
+  const [previous, setPrevious] = useState(null);
 
+  useEffect(() => {
+    if (count === current) return;
+
+    setPrevious(current);
+    setCurrent(count);
+  }, [count, current]);
+
+  const displayCount = (value) => {
+    return value > 99 ? "99+" : value;
+  };
+
+  return (
+    <span className="notification-count-animation">
+      {previous !== null && (
+        <span
+          key={`previous-${previous}-${current}`}
+          className="notification-count-old"
+        >
+          {displayCount(previous)}
+        </span>
+      )}
+
+      <span
+        key={`current-${current}`}
+        className="notification-count-new"
+      >
+        {displayCount(current)}
+      </span>
+    </span>
+  );
+};
+
+const WelcomeHeader = () => {
   const [data, setData] = useState(null);
 
   const [showAlert, setShowAlert] = useState({
@@ -20,31 +55,70 @@ const WelcomeHeader = () => {
 
   const navigate = useNavigate();
 
-  // SOCKET.IO USEEFFECT
-  // useEffect(() => {
-  //   socket.connect();
+  // SOFT NOTIFICATION SOUND
+  const audioContextRef = useRef(null);
 
-  //   const handleNewNotification = async () => {
-  //     try {
-  //       const response = await apiFetch(`${baseUrl}/notifications/unread-count`);
-  //       const result = await response.json();
-  //       if (response.ok && result.success) setData((prev) => prev ? { ...prev, notificationCount: result.data.count } : prev);
-  //     } catch (error) { console.error("Unable to refresh notification count:", error); }
-  //   };
-
-  //   socket.on("newNotification", handleNewNotification);
-
-  //   return () => {
-  //     socket.off("newNotification", handleNewNotification);
-  //   };
-  // }, []);
-
-
-useEffect(() => {
-  const handleNewNotification = async () => {
+  const playNotificationSound = () => {
     try {
-      console.log("New notification event received!");
+      const AudioContext =
+        window.AudioContext || window.webkitAudioContext;
 
+      if (!AudioContext) return;
+
+      if (!audioContextRef.current) {
+        audioContextRef.current = new AudioContext();
+      }
+
+      const audioContext = audioContextRef.current;
+
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.type = "sine";
+
+      oscillator.frequency.setValueAtTime(
+        880,
+        audioContext.currentTime
+      );
+
+      oscillator.frequency.setValueAtTime(
+        1174.66,
+        audioContext.currentTime + 0.12
+      );
+
+      gainNode.gain.setValueAtTime(
+        0,
+        audioContext.currentTime
+      );
+
+      gainNode.gain.linearRampToValueAtTime(
+        0.12,
+        audioContext.currentTime + 0.03
+      );
+
+      gainNode.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.35
+      );
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.35);
+
+    } catch (error) {
+      console.error("Unable to play notification sound:", error);
+    }
+  };
+
+  // FETCH AND UPDATE UNREAD NOTIFICATION COUNT
+  const fetchUnreadCount = async () => {
+    try {
       const response = await apiFetch(
         `${baseUrl}/notifications/unread-count`
       );
@@ -62,7 +136,6 @@ useEffect(() => {
           result.data.count
         );
       }
-
     } catch (error) {
       console.error(
         "Unable to refresh notification count:",
@@ -71,34 +144,63 @@ useEffect(() => {
     }
   };
 
-  const handleConnect = () => {
-    console.log("Socket connected:", socket.id);
-  };
+  // SOCKET.IO USEEFFECT
+  useEffect(() => {
+    const handleNewNotification = () => {
+      console.log("New notification event received!");
 
-  const handleConnectError = (error) => {
-    console.error("Socket connection error:", error.message);
-  };
+      playNotificationSound();
 
-  // Register listeners before connecting
-  socket.on("newNotification", handleNewNotification);
-  socket.on("connect", handleConnect);
-  socket.on("connect_error", handleConnectError);
+      fetchUnreadCount();
+    };
 
-  if (!socket.connected) {
-    socket.connect();
-  }
+    const handleNotificationCountUpdate = () => {
+      console.log("Notification count update event received!");
 
-  return () => {
-    socket.off("newNotification", handleNewNotification);
-    socket.off("connect", handleConnect);
-    socket.off("connect_error", handleConnectError);
+      fetchUnreadCount();
+    };
 
-    // Do not disconnect the shared socket here.
-  };
+    const handleConnect = () => {
+      console.log("Socket connected:", socket.id);
+    };
 
-}, []);
+    const handleConnectError = (error) => {
+      console.error("Socket connection error:", error.message);
+    };
 
+    const handleDisconnect = (reason) => {
+      console.log("Socket disconnected:", reason);
+    };
 
+    // REGISTER SOCKET LISTENERS
+    socket.on("newNotification", handleNewNotification);
+    socket.on(
+      "notificationCountUpdate",
+      handleNotificationCountUpdate
+    );
+    socket.on("connect", handleConnect);
+    socket.on("connect_error", handleConnectError);
+    socket.on("disconnect", handleDisconnect);
+
+    // CONNECT SHARED SOCKET IF NECESSARY
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    return () => {
+      socket.off("newNotification", handleNewNotification);
+      socket.off(
+        "notificationCountUpdate",
+        handleNotificationCountUpdate
+      );
+      socket.off("connect", handleConnect);
+      socket.off("connect_error", handleConnectError);
+      socket.off("disconnect", handleDisconnect);
+
+      // Do not disconnect the shared socket here.
+    };
+
+  }, []);
 
   // FETCH AUTHENTICATED USER DATA
   useEffect(() => {
@@ -124,13 +226,33 @@ useEffect(() => {
 
         if (!ignore) {
           setData(res.data);
-          const countResponse = await apiFetch(`${baseUrl}/notifications/unread-count`);
-          const countResult = await countResponse.json();
-          if (!ignore && countResponse.ok && countResult.success) {
-            console.log("notification count respones ia: ", countResponse.data);
-            
-            setData((prev) => prev ? { ...prev, notificationCount: countResult.data.count } : prev);
-          }
+        }
+
+        // FETCH INITIAL UNREAD COUNT
+        const countResponse = await apiFetch(
+          `${baseUrl}/notifications/unread-count`
+        );
+
+        const countResult = await countResponse.json();
+
+        if (
+          !ignore &&
+          countResponse.ok &&
+          countResult.success
+        ) {
+          console.log(
+            "Notification count response is:",
+            countResult.data
+          );
+
+          setData((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  notificationCount: countResult.data.count
+                }
+              : prev
+          );
         }
 
       } catch (error) {
@@ -139,7 +261,9 @@ useEffect(() => {
         if (!ignore) {
           setShowAlert({
             show: true,
-            message: error.message || "Unable to fetch user information.",
+            message:
+              error.message ||
+              "Unable to fetch user information.",
             status: "failed"
           });
         }
@@ -166,7 +290,6 @@ useEffect(() => {
 
   // USER NAME
   const username = data?.username || "";
-  
 
   return (
     <div className="flex items-center justify-between">
@@ -188,7 +311,9 @@ useEffect(() => {
         >
           <div className="p-2 text-2xl text-[#2E5E99] font-semibold">
             <small className="text-sm bg-red-600 p-0.5 px-1 flex justify-center items-center text-gray-100 rounded-full relative top-2 right-2">
-              {data?.notificationCount ?? 0}
+              <AnimatedNotificationCount
+                count={data?.notificationCount ?? 0}
+              />
             </small>
 
             <FaRegBell />
