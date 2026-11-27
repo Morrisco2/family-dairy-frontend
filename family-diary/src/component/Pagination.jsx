@@ -69,7 +69,7 @@ const Pagination = ({
 
   return (
     <div
-      className={`flex flex-col items-center gap-3 mt-4 ${className}`}
+      className={`flex flex-col items-center gap-3 mt-4 mb-20 ${className}`}
     >
 
       {/* PAGE NAVIGATION */}

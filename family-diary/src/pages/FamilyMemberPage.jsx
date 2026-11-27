@@ -30,9 +30,7 @@ const FamilyMemberPage = () => {
     <div className=" z-20 ">
       <div></div>
       <div className="py-3 px-4 flex flex-col gap-5 pb-52 ">
-        <div className="">
-          <WelcomeHeader />
-        </div>
+
         {loaded ? (
           <div className="">
             <PageTitleCard addBtn onClick={() => setAddModal(true)} />

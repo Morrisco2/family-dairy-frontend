@@ -13,9 +13,6 @@ const HistoryPage = () => {
 
   return (
     <div className="py-5 px-4 ">
-      <div>
-        <WelcomeHeader />
-      </div>
       <StartHistoryModal />
       {startWith && (
         <div>

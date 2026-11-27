@@ -27,6 +27,7 @@ import MyProfilePage from "./pages/MyProfilePage";
 import NetworkBanner from "./component/network/NetworkBanner";
 import LegalAndPolicies from "./pages/legal/LegalAndPolicies";
 import RequireNoFamily from "./component/guards/RequireNoFamily";
+import RequireApprovedFamily from "./component/guards/RequireApprovedFamily";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -42,18 +43,17 @@ const router = createBrowserRouter(
         </Route>
         <Route path="/legal" element={<LegalAndPolicies />} />
       </Route>
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        <Route element={<AnimatedLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="/dashboard/members" element={<FamilyMemberPage />} />
-          <Route path="/dashboard/events" element={<EventsPage />} />
-          <Route path="/dashboard/history" element={<HistoryPage />} />
-          <Route path="/dashboard/add-member" element={<AddFamilyMember />} />
-          <Route
-            path="/dashboard/notification"
-            element={<NotificationPage />}
-          />
-          <Route path="/dashboard/my-profile" element={<MyProfilePage />} />
+      <Route element={<RequireApprovedFamily />}>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route element={<AnimatedLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="members" element={<FamilyMemberPage />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="history" element={<HistoryPage />} />
+            <Route path="add-member" element={<AddFamilyMember />} />
+            <Route path="notification" element={<NotificationPage />} />
+            <Route path="my-profile" element={<MyProfilePage />} />
+          </Route>
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />

@@ -33,10 +33,51 @@ const HomePage = () => {
 
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [openWishModal, setOpenWishModal] = useState(false);
-
   const [selectFather, setSelectFather] = useState(false)
-
   const [father, setFather] = useState({ father: "" })
+
+const handleTest = async () => {
+  try {
+    const response = await apiFetch(
+      `${baseUrl}/notifications/admin/test-socket`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title: "Bakayesima's family Announcement",
+          text: "Notification sent to Bakayesima's family members only"
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || "Failed to send test notification"
+      );
+    }
+
+    // setShowAlert({
+    //   show: true,
+    //   status: "success",
+    //   message: result.message || "Test notification sent successfully!"
+    // });
+
+    console.log("Test notification response:", result);
+
+  } catch (error) {
+    console.error("Test notification failed:", error);
+
+    setShowAlert({
+      show: true,
+      status: "failed",
+      message: error.message || "Unable to send test notification"
+    });
+  }
+};
 
   const handleChange = (event) => {
     const name = event.target.name;
@@ -120,14 +161,17 @@ const HomePage = () => {
 
   return (
     <div className="py-3 px-4 flex flex-col gap-6 min-h-screen pb-48">
-      <WelcomeHeader />
 
       {!loaded ? (
         <ProfileCardSkeleton forHome forEvent={false} />
       ) : (
 
-        <ProfileCard homePage today user={user[0]} onClick={() => setOpenWishModal(true)} />
-      )}
+          <div>
+            <ProfileCard homePage today user={user[0]} onClick={() => setOpenWishModal(true)} />
+                          <button className="bg-red-300 px-4 mt-4 rounded-3xl" onClick={handleTest}>test notification</button>
+
+
+</div>      )}
 
       <div className="flex justify-center gap-2">
         {!loaded ? (
@@ -187,7 +231,7 @@ const HomePage = () => {
             <ListSkeleton />
           </div>
         ) : (
-          <div>
+            <div>
             <EventSection
               title="Incidents"
               emptyText="No Incident Found"

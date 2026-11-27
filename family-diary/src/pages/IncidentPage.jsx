@@ -40,9 +40,6 @@ const IncidentPage = () => {
   return (
     <div className="min-h-screen px-4 py-3 pb-20 flex flex-col gap-5">
       <div>
-        <WelcomeHeader />
-      </div>
-      <div>
         {loaded ? (
           <PageTitleCard
             addBtn
