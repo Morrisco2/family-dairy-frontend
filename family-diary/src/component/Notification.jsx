@@ -76,9 +76,16 @@ const Notification = ({ notification, onRead, onDismiss }) => {
           status: 'success'
         }))
 
+        return
 
 
       }
+
+       setShowAlert((prev) => ({
+          ...prev, show: true,
+          message: res.message,
+          status: 'failed'
+        }))
 
     } catch (error) {
       console.error("Error confirming member:", error);

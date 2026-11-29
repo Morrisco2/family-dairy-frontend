@@ -63,7 +63,7 @@ const FamilyListCard = ({
                 status: "success"
             }))
 
-            // navigate('/dashboard')
+            window.location.reload()
 
         } catch (error) {
             console.error("Failed to join family:", error);

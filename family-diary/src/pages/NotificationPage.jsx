@@ -96,7 +96,26 @@ const load = useCallback(async (requestedPage = 1) => {
   useEffect(() => {
     const onNew = () => load(1);
 
+    // ADDED: Handle notification removal
+    const onRemoveNotification = (data) => {
+      const deletedIds = new Set(
+        (data.notificationIds || []).map(String)
+      );
+
+      setItems((old) =>
+        old.filter(
+          (notification) =>
+            !deletedIds.has(
+              String(notification.id || notification._id)
+            )
+        )
+      );
+    };
+
     socket.on("newNotification", onNew);
+
+    // ADDED: Listen for notification removal event
+    socket.on("removeNotification", onRemoveNotification);
 
     if (!socket.connected) {
       socket.connect();
@@ -106,6 +125,9 @@ const load = useCallback(async (requestedPage = 1) => {
 
     return () => {
       socket.off("newNotification", onNew);
+
+      // ADDED: Remove notification removal listener
+      socket.off("removeNotification", onRemoveNotification);
 
       // Do not disconnect the shared socket here.
     };
