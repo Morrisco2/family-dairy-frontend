@@ -316,47 +316,7 @@ const RegistrationForm = () => {
               />
             </div>
 
-            {/* <div className="relative flex-1">
-                <select
-                  id="role"
-                  name="role"
-                  onChange={handleChange}
-                  value={input.role}
-                  required
-                  className=" peer w-full h-12 px-3 bg-[#D0DDED] rounded-md outline-none appearance-none">
-                  <option value="" disabled></option>
-                  <option value="father">Father</option>
-                  <option value="mother">Mother</option>
-                  <option value="son">Son</option>
-                  <option value="daughter">Daughter</option>
-                  <option value="grandchild">Grand Child</option>
-                  <option value="in-law">In-law</option>
-                  <option value="grandfather">Grandfather</option>
-                  <option value="grandmother">Grandmother</option>
-                </select>
-
-                <label
-                  htmlFor="role"
-                  className=" absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none transition-all duration-200
-                    peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-blue-500 peer-focus:px-1
-                    peer-valid:top-0 peer-valid:text-xs peer-valid:font-semibold peer-valid:text-blue-500  peer-valid:px-1 ">
-                  Role
-                </label>
-
-                <svg
-                  className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600 pointer-events-none"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </div> */}
-
+           
             <div className="relative w-80">
               <input
                 type={showPassword ? "text" : "password"}
