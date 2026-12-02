@@ -7,7 +7,6 @@ import {
   FaPhoneAlt,
   FaRegEnvelope,
   FaTimes,
-  FaQuestion,
   FaPhone,
   FaEnvelope,
   FaHandsHelping,
@@ -24,6 +23,7 @@ import AlertToaster from "../component/toasters/AlertToaster";
 import baseUrl from "../utilities/BaseURL";
 import { apiFetch } from "../utilities/apiRequest";
 import ContactSupportForm from "../component/forms/ContactSupportForm";
+import { useToast } from "../context/ToastContext";
 
 const MyProfilePage = () => {
   const navigate = useNavigate();
@@ -38,13 +38,9 @@ const MyProfilePage = () => {
     dob: user[0].dob || "",
     role: user[0].role || "",
   });
+  const {showToast} = useToast()
 
 
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: ""
-  })
   const [loading, setLoading] = useState(false)
   const [contactForm, setContactForm] = useState(false)
 
@@ -55,11 +51,12 @@ const MyProfilePage = () => {
       if (!response.ok) throw new Error(result.message || "Unable to log out. Please try again.");
       navigate("/login", { replace: true });
     } catch (error) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
-        message: error.message || "Unable to log out. Please try again.",
-        status: "failed",
-      }));
+
+      showToast({
+          status: "error",
+          message: error.message || "Unable to log out. Please try again.",
+          duration: 5000
+      })
     }
   };
 
@@ -81,11 +78,12 @@ const MyProfilePage = () => {
     setLoading(true)
 
     if (profileImage.image == null) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
-        message: "No image selected!",
-        status: "failed"
-      }))
+
+      showToast({
+          status: "error",
+          message: "No image selected!",
+          duration: 5000
+      })
       setLoading(false)
       return
     }
@@ -104,30 +102,31 @@ const MyProfilePage = () => {
         const res = await request.json()
 
         if (res.status === "success") {
-          setShowAlert((prev) => ({
-            ...prev, show: true,
-            message: res.message,
-            status: "success"
-          }))
+
+          showToast({
+              status: "success",
+              message: res.message,
+              duration: 5000
+          })
 
           setLoading(false);
           setEditPicture(false)
           return
         }
 
-        setShowAlert((prev) => ({
-          ...prev, show: true,
+        showToast({
+          status: "error",
           message: res.message,
-          status: "failed"
-        }))
+          duration: 5000
+        })
         setLoading(false);
 
       } catch (error) {
-        setShowAlert((prev) => ({
-          ...prev, show: true,
+        showToast({
+          status: "error",
           message: error.message,
-          status: "failed"
-        }))
+          duration: 5000
+        })
 
         setLoading(false)
       }
@@ -151,11 +150,12 @@ const MyProfilePage = () => {
       input.dob === user[0].dob &&
       input.role === user[0].role
     ) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
-        message: "No changes made",
-        status: "failed"
-      }))
+
+      showToast({
+          status: "error",
+          message: "No changes made",
+          duration: 5000
+      })
 
       setLoading(false)
       return
@@ -175,31 +175,31 @@ const MyProfilePage = () => {
 
         if (res.status === "success") {
           location.reload()
-          setShowAlert((prev) => ({
-            ...prev, show: true,
-            message: res.message,
-            statue: "success"
-          }))
 
+          showToast({
+              status: "success",
+              message: res.message,
+              duration: 5000
+          })
           setLoading(false)
           return
         }
 
-        setShowAlert((prev) => ({
-          ...prev, show: true,
-          message: res.message,
-          status: "failed"
-        }))
-
+        
+        showToast({
+            status: "error",
+            message: res.message,
+            duration: 5000
+        })
         setLoading(false)
         return
 
       } catch (error) {
-        setShowAlert((prev) => ({
-          ...prev, show: true,
-          message: error.message,
-          status: "failed"
-        }))
+        showToast({
+            status: "error",
+            message: error.message,
+            duration: 5000
+        })
 
         setLoading(false)
         return
@@ -394,7 +394,7 @@ const MyProfilePage = () => {
                   id="image"
                   type="file"
                   name="image"
-                  onChange={(e) => handleImageUpload(e, setProfileImage, setShowAlert)}
+                  onChange={(e) => handleImageUpload(e, setProfileImage, showToast)}
                   className="mt-2 w-full md:w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent  rounded-md text-gray-400 flex "
                 />
               </div>
@@ -544,16 +544,7 @@ const MyProfilePage = () => {
           <ContactSupportForm setContactForm={setContactForm} />
         </div>
       )}
-      {showAlert.show && (
-        <div>
-          <AlertToaster show={showAlert.show}
-            message={showAlert.message}
-            status={showAlert.status}
-            duration={4000}
-            onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-          />
-        </div>
-      )}
+     
     </div>
   );
 };

@@ -2,14 +2,12 @@ import React, { useState } from "react";
 import Button from "../Button";
 import AlertToaster from "../toasters/AlertToaster";
 import { users } from '../../utilities/userDemoData';
+import { useToast } from "../../context/ToastContext";
 
 const AddHistoryForm = () => {
   const [isLoading, setIsLoading] = useState(false)
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: "",
-  });
+
+  const {showToast} = useToast()
 
   const [selectFromFamily, setSelectFromFamily] = useState(false)
   const [input, setInput] = useState({
@@ -39,22 +37,22 @@ const AddHistoryForm = () => {
         !name ||
         !birthYear
       ) {
-        setShowAlert((prev) => ({
-          ...prev,
-          show: true,
+
+        showToast({
+          status: "error",
           message: "complete the form filling",
-          status: "failed",
-        }));
-        return;
-      }
-    } else if (selectFromFamily) {
-      if (!name) {
-        setShowAlert((prev) => ({
-          ...prev,
-          show: true,
-          status: "failed",
-          message: "please select the ancestor"
-        }))
+          duration: 5000
+      })
+      return;
+    }
+  } else if (selectFromFamily) {
+    if (!name) {
+        showToast({
+          status: "error",
+          message: "please select the ancestor",
+          duration: 5000
+      })
+
 
         return
       }
@@ -62,11 +60,12 @@ const AddHistoryForm = () => {
 
     setIsLoading(true);
       const payload = input;
-      setShowAlert((prev) => ({
-        ...prev, show: true,
-        status: "success",
-        message: "History Created"
-      }))
+
+      showToast({
+          status: "success",
+          message: "History Created",
+          duration: 5000
+      })
       setIsLoading(false)
 
       localStorage.removeItem("startWith");
@@ -253,15 +252,7 @@ const AddHistoryForm = () => {
         </div>
       </form>
 
-      <div>
-        <AlertToaster
-          show={showAlert.show}
-          message={showAlert.message}
-          status={showAlert.status}
-          duration={5000}
-          onClose={(prev) => setShowAlert({ ...prev, show: false })}
-        />
-      </div>
+      
     </div>
   );
 };

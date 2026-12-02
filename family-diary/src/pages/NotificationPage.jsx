@@ -63,6 +63,7 @@ const NotificationPage = () => {
     setShowPushModal(true);
 
   }, []);
+  
 
   // LOAD NOTIFICATIONS
 const load = useCallback(async (requestedPage = 1) => {

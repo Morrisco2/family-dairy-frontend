@@ -6,10 +6,10 @@ import Button from "../Button";
 import { NavLink, useNavigate } from "react-router-dom";
 import { PasswordStrength } from "../../utilities/PasswordStrength";
 import PasswordShowSheet from "../../utilities/PasswordShowSheet";
-import AlertToaster from "../toasters/AlertToaster";
 import baseUrl from "../../utilities/BaseURL";
 import { apiFetch } from "../../utilities/apiRequest";
 import { handleImageUpload } from "../../utilities/imageUpload";
+import { useToast } from "../../context/ToastContext";
 
 const RegistrationForm = () => {
   const [phone, setPhone] = useState("");
@@ -18,11 +18,8 @@ const RegistrationForm = () => {
   const [showPasswordSheet, setShowPasswordSheet] = useState(false);
   const [password, setPassword] = useState("");
   const [cPassword, setCpassword] = useState("");
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: null
-  })
+
+const {showToast} = useToast()
   const [loading, setLoading] = useState(false)
   const [input, setInput] = useState({
     name: "".toString().trim(),
@@ -60,37 +57,34 @@ const RegistrationForm = () => {
       !input.email || !phone || !input.dob || !password
       // || !input.role
     ) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
+
+      showToast({
+        status: "error",
         message: "Please fill all required field!",
-        status: "failed"
-      }))
+        duration: 5000
+      })
       return ({ pass: false })
     } else if (PasswordStrength(password).strength < 5) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
+      showToast({
+        status: "error",
         message: "Create a stronger password",
-        status: "failed"
-
-      }))
+        duration: 5000
+      })
       return ({ pass: false })
     } else if (password.toString().trim() !== cPassword.toString().trim()) {
-      setShowAlert((prev) => ({
-        ...prev,
-        show: true,
+      showToast({
+        status: "error",
         message: "Password mismatch!",
-        status: "failed",
-
-      }))
-
+        duration: 5000
+      })
+      
       return ({ pass: false })
     } else if (input.terms !== true) {
-      setShowAlert((prev) => ({
-        ...prev,
-        show: true,
+      showToast({
+        status: "error",
         message: "Please accept the terms and conditions",
-        status: "failed"
-      }))
+        duration: 5000
+      })
 
       return ({ pass: false })
     }
@@ -172,35 +166,33 @@ const RegistrationForm = () => {
 
           setLoading(false)
 
-          setShowAlert((prev) => ({
-            ...prev,
-            show: true,
+          showToast({
+            status: "error",
             message: finalErrorMessage,
-            status: "failed",
-          }));
+            duration: 5000
+          })
 
           return;
         }
 
         setLoading(false)
-        setShowAlert((prev) => ({
-          ...prev,
-          show: true,
-          message: res.message || "Registration Successful!",
-          status: "success"
-        }));
 
+        showToast({
+          status: "success",
+          message: res.message || "Registration Successful!",
+          duration: 5000
+        })
         navigate("/login");
 
       } catch (error) {
         setLoading(false)
 
-        setShowAlert((prev) => ({
-          ...prev,
-          show: true,
+        
+        showToast({
+          status: "error",
           message: 'something Went Wrong, please try again later',
-          status: "failed"
-        }));
+          duration: 5000
+        })
       }
     };
 
@@ -398,7 +390,7 @@ const RegistrationForm = () => {
                 id="image"
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
-                onChange={(e) => handleImageUpload(e, setInput, setShowAlert)}
+                onChange={(e) => handleImageUpload(e, setInput, showToast)}
                 className="mt-2 w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent  rounded-md text-gray-400 flex "
               />
             </div>
@@ -435,7 +427,7 @@ const RegistrationForm = () => {
               </label>
             </div>
             <div className=" w-80">
-              <Button text="Register" primary type="submit" loading={loading} />
+              <Button text={`${loading?"Registering...":"Register"}`} primary type="submit" loading={loading} />
             </div>
 
             <p className="text-gray-500 ">
@@ -450,17 +442,7 @@ const RegistrationForm = () => {
         </form>
       </div>
       <div>
-        {showAlert.show && (
-          <div>
-            <AlertToaster
-              show={showAlert.show}
-              message={showAlert.message}
-              status={showAlert.status}
-              duration={5000}
-              onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-            />
-          </div>
-        )}
+       
       </div>
     </div>
   );
