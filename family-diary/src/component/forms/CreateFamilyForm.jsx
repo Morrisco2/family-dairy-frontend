@@ -2,19 +2,16 @@ import { useState } from "react";
 import { FaTimes } from "react-icons/fa";
 import Button from "../Button";
 import { useNavigate } from "react-router-dom";
-import AlertToaster from "../toasters/AlertToaster";
 import baseUrl from "../../utilities/BaseURL";
 import { apiFetch } from "../../utilities/apiRequest";
+import { useToast } from "../../context/ToastContext";
 
 const CreateFamilyForm = ({ setCreateFamily }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState({ familyName: "" });
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: ""
-  })
+
+  const {showToast} = useToast()
 
   const handleChange = (event) => {
     const name = event.target.name;
@@ -27,34 +24,39 @@ const CreateFamilyForm = ({ setCreateFamily }) => {
     setLoading(true);
 
     if (!input.familyName) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
+
+
+      showToast({
+        status: "error",
         message: "please enter family name!",
-        status: "failed"
-      }))
+        duration: 5000
+      })
       setLoading(false);
 
       return
     }
 
     if (!input.familyName.toLowerCase().includes("family")) {
-      setShowAlert((prev)=>({
-        ...prev, show: true,
-        message:"name must include the word 'Family' !",
-        status: "failed"
-      }))
+
+
+      showToast({
+        status: "error",
+        message: "name must include the word 'Family' !",
+        duration: 5000
+      })      
+      
 
       setLoading(false);
       return
     }
 
     if (input.familyName.toLowerCase() === "family") {
-      setShowAlert((prev)=>({
-        ...prev, show: true,
-        message: "name can't be the word 'family' alone ",
-        status:"failed"
-      }))
 
+      showToast({
+        status: "error",
+        message: "name can't be the word 'family' alone",
+        duration: 5000
+      })
       setLoading(false);
       return
     }
@@ -73,32 +75,30 @@ const CreateFamilyForm = ({ setCreateFamily }) => {
         const res = await request.json();
 
         if (res.status === "success") {
-          setShowAlert((prev)=>({
-            ...prev,
-            show: true,
-            message: res.message,
-            status: "success"
-          }))
 
-          navigate("/dashboard")
+          showToast({
+            status: "success",
+            message: res.message,
+            duration: 5000
+          })
+          // navigate("/dashboard")
           return
         }
 
-        setShowAlert((prev)=>({
-          ...prev, 
-          show:true,
+        showToast({
+          status: "error",
           message: res.message,
-          status: "failed"
-        }))
+          duration: 5000
+        })
         setLoading(false)
         return
       } catch (error) {
-        setShowAlert((prev)=>({
-          ...prev, show: true,
-          message: error.message,
-          status: "failed"
-        }))
-
+        
+        showToast({
+          status: "error",
+          message: res.message,
+          duration: 5000
+        })
         setLoading(false)
         return
       }
@@ -106,8 +106,10 @@ const CreateFamilyForm = ({ setCreateFamily }) => {
 
 
     createFamily()
+    setLoading(false)
+    setCreateFamily(false)
 
-    // navigate("/dashboard");
+    navigate("/dashboard");
   };
   return (
     <div
@@ -161,17 +163,7 @@ const CreateFamilyForm = ({ setCreateFamily }) => {
           />
         </div>
       </form>
-      {true && (
-        <div>
-          <AlertToaster
-            show={showAlert.show}
-            status={showAlert.status}
-            message={showAlert.message}
-            duration={5000}
-            onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-          />
-        </div>
-      )}
+     
     </div>
   );
 };

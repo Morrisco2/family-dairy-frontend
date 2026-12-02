@@ -1,35 +1,25 @@
 import { useMemo, useState, useCallback } from "react";
 import { FaClipboardList } from "react-icons/fa";
-
-import WelcomeHeader from "../component/WelcomeHeader";
 import ProfileCard from "../component/ProfileCard";
 import TotalValueCard from "../component/TotalValueCard";
-
 import ProfileCardSkeleton from "../component/loaders/skeletonComponent/ProfileCardSkeleton";
 import TotalCardSkeleton from "../component/loaders/skeletonComponent/TotalCardSkeleton";
-
 import EventSection from "../component/EventsAndModals/EventSection";
 import EventDetailsModal from "../component/EventsAndModals/EventDetailsModal";
-
 import eventsDemoData from "../utilities/eventsDemoData";
 import { user, users } from "../utilities/userDemoData";
 import ListSkeleton from "../component/loaders/skeletonComponent/ListSkeleton";
 import SendWishForm from "../component/forms/SendWishForm";
 import Button from "../component/Button";
-import AlertToaster from "../component/toasters/AlertToaster";
 import baseUrl from "../utilities/BaseURL";
 import { apiFetch } from "../utilities/apiRequest";
+import { useToast } from "../context/ToastContext";
 
 const HomePage = () => {
   let loaded = true;
   let empty = false;
 
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    status: "",
-    message: ""
-
-  })
+  const {showToast} = useToast()
 
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [openWishModal, setOpenWishModal] = useState(false);
@@ -60,22 +50,17 @@ const handleTest = async () => {
       );
     }
 
-    // setShowAlert({
-    //   show: true,
-    //   status: "success",
-    //   message: result.message || "Test notification sent successfully!"
-    // });
 
     console.log("Test notification response:", result);
 
   } catch (error) {
     console.error("Test notification failed:", error);
 
-    setShowAlert({
-      show: true,
-      status: "failed",
-      message: error.message || "Unable to send test notification"
-    });
+    showToast({
+      status: "error",
+      message: error.message || "Unable to send test notification",
+      duration: 5000
+    })
   }
 };
 
@@ -90,12 +75,12 @@ const handleTest = async () => {
     event.preventDefault()
 
     if (!father.father) {
-      setShowAlert((prev) => ({
-        ...prev,
-        show: true,
-        status: "failed",
-        message: "please select father!"
-      }))
+
+      showToast({
+        status: "error",
+        message: "please select father!",
+        duration: 5000
+      })
 
       return
     }
@@ -120,11 +105,11 @@ const handleTest = async () => {
       } catch (error) {
 
         return (
-          setShowAlert((prev) => ({
-            ...prev, show: true,
-            status: "failed",
-            message: error.message
-          }))
+          showToast({
+            status: "error",
+            message: error.message,
+            duration: 5000
+          })
         )
 
 
@@ -314,14 +299,7 @@ const handleTest = async () => {
         </div>
       )}
 
-      <div>
-        <AlertToaster
-          show={showAlert.show} status={showAlert.status}
-          message={showAlert.message}
-          duration={4000}
-          onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-        />
-      </div>
+     
     </div>
   );
 };

@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import EventForm from "../forms/EventForm";
-import RegistrationForm from "../forms/RegistrationForm";
-import SearchBar from "../SearchBar";
 import AddFamilyMember from "../AddFamilyMember";
 const AddButton = () => {
   const [add, setAdd] = useState(false);

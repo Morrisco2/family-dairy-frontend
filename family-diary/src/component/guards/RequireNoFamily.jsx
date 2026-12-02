@@ -6,7 +6,7 @@ import { FaEnvelope, FaPhone, FaTimes } from "react-icons/fa";
 import { apiFetch } from "../../utilities/apiRequest";
 import baseUrl from "../../utilities/BaseURL";
 import Button from "../Button";
-import AlertToaster from "../toasters/AlertToaster";
+import { useToast } from "../../context/ToastContext";
 
 const RequireNoFamily = () => {
     const [status, setStatus] = useState("checking");
@@ -14,11 +14,9 @@ const RequireNoFamily = () => {
     const [error, setError] = useState("");
     const [leaders, setLeaders] = useState({});
     const [cancel, setCancel] = useState(false);
-    const [showAlert, setShowAlert] = useState({
-        show: false,
-        status: "",
-        message: ""
-    })
+
+
+    const {showToast} = useToast()
 
     const navigate = useNavigate();
 
@@ -196,23 +194,24 @@ const RequireNoFamily = () => {
         const res = await cancelRequest.json();
 
         if (res.ok) {
-            setShowAlert((prev) => ({
-                ...prev, show: true,
+            showToast({
                 status: "success",
-                message: res.message
-            }))
+                message: res.message,
+                duration: 5000
+            })
         }
         setCancel(false)
         setAttempt((prev) => prev + 1)
-
+        
         return
-            
-        } catch (error) {
-            setShowAlert((prev) => ({
-                ...prev, show: true,
-                status: 'failed',
-                message: error.message
-            }))
+        
+    } catch (error) {
+            showToast({
+                status: 'error',
+                message: error.message,
+                duration: 5000
+            })
+
         }
 
         
@@ -385,17 +384,7 @@ const RequireNoFamily = () => {
                     </button>
                 </div>
 
-                {
-                    showAlert.show && (
-                        <AlertToaster
-                            show={showAlert.show}
-                            status={showAlert.status}
-                            message={showAlert.message}
-                            duration={5000}
-                            onClose={()=>setShowAlert((prev)=>({...prev, show:false}))}
-                        />
-                    )
-                }
+               
             </div>
         );
     }

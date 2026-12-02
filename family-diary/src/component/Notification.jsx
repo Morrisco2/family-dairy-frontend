@@ -3,7 +3,7 @@ import { FaEllipsisH, FaTimes } from "react-icons/fa";
 import { dismissNotification, markNotificationRead } from "../utilities/notificationFetch";
 import baseUrl from "../utilities/BaseURL";
 import { apiFetch } from "../utilities/apiRequest";
-import AlertToaster from "./toasters/AlertToaster";
+import { useToast } from "../context/ToastContext";
 
 const Notification = ({ notification, onRead, onDismiss }) => {
   const [open, setOpen] = useState(false);
@@ -12,11 +12,9 @@ const Notification = ({ notification, onRead, onDismiss }) => {
   const [confirmMember, setConfirmMember] = useState(false)
   const [rejectMember, setRejectMember] = useState(false)
   const [senderId, setSenderId] = useState({ senderId: null })
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: '',
-    status: ''
-  })
+
+
+  const {showToast} = useToast()
 
 
   const created = notification.createdAt ? new Date(notification.createdAt).toLocaleString() : "";
@@ -70,30 +68,33 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         setConfirmMember(false);
         setOpen(false);
 
-        setShowAlert((prev) => ({
-          ...prev, show: true,
+
+        showToast({
+          status: 'success',
           message: res.message,
-          status: 'success'
-        }))
+          duration: 5000
+        })
 
         return
 
 
       }
 
-       setShowAlert((prev) => ({
-          ...prev, show: true,
+        showToast({
+          status: "error",
           message: res.message,
-          status: 'failed'
-        }))
-
+          duration: 5000
+      })
+      
     } catch (error) {
       console.error("Error confirming member:", error);
-      setShowAlert((prev) => ({
-        ...prev, show: true,
-        message: error.message,
-        status: 'failed'
-      }))
+      showToast({
+          status: "error",
+          message: error.message,
+          duration: 5000
+      })
+
+
     } finally {
       setBusy(false);
     }
@@ -164,16 +165,7 @@ const Notification = ({ notification, onRead, onDismiss }) => {
       </div>
     </div>}
 
-    {showAlert.show && (
-      <AlertToaster
-        show={showAlert.show}
-        message={showAlert.message}
-        status={showAlert.status}
-        duration={4000}
-        onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-
-      />
-    )}
+   
 
   </div>;
 };

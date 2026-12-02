@@ -2,7 +2,6 @@ import {
   FaHome,
   FaUsers,
   FaCalendarCheck,
-  FaClipboardList,
   FaHistory
 } from "react-icons/fa";
 import { NavLink } from "react-router-dom";

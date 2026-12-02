@@ -4,6 +4,8 @@ import {
   RouterProvider,
   Route,
 } from "react-router-dom";
+import { ToastProvider, useToast } from "./context/ToastContext";
+import AlertToaster from "./component/toasters/AlertToaster";
 
 import NetworkProvider from "./component/network/NetworkProvider";
 
@@ -61,16 +63,37 @@ const router = createBrowserRouter(
   ),
 );
 
+function GlobalAlertToaster() {
+  const { toast, closeToast } = useToast();
+
+  return (
+    <AlertToaster
+      show={toast.show}
+      status={toast.status}
+      message={toast.message}
+      duration={toast.duration}
+      onClose={closeToast}
+    />
+  );
+}
+
+
 function App() {
   return (
     <NetworkProvider>
-      <NetworkBanner />
-      <div className=" min-h-screen touch-pan-y md:px-52 lg:px-80">
-        <RouterProvider router={router} />
-      </div>
+      <ToastProvider>
+        <NetworkBanner />
+
+        <GlobalAlertToaster />
+
+        <div className=" min-h-screen touch-pan-y md:px-52 lg:px-80">
+          <RouterProvider router={router} />
+        </div>
+      </ToastProvider>
     </NetworkProvider>
   );
 }
+
 
 export default App;
 

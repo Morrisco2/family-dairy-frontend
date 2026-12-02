@@ -5,13 +5,13 @@ import { useNavigate } from "react-router-dom";
 
 import { apiFetch } from "../utilities/apiRequest";
 import baseUrl from "../utilities/BaseURL";
-import AlertToaster from "./toasters/AlertToaster";
 import socket from "../utilities/socket";
+import { useToast } from "../context/ToastContext";
 
 const AnimatedNotificationCount = ({ count }) => {
   const [current, setCurrent] = useState(count);
   const [previous, setPrevious] = useState(null);
-
+  const {showToast} = useToast()
   useEffect(() => {
     if (count === current) return;
 
@@ -47,11 +47,6 @@ const AnimatedNotificationCount = ({ count }) => {
 const WelcomeHeader = () => {
   const [data, setData] = useState(null);
 
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: ""
-  });
 
   const navigate = useNavigate();
 
@@ -259,13 +254,12 @@ const WelcomeHeader = () => {
         console.error("Failed to fetch user data:", error);
 
         if (!ignore) {
-          setShowAlert({
-            show: true,
-            message:
-              error.message ||
-              "Unable to fetch user information.",
-            status: "failed"
-          });
+
+          showToast({
+            status: "error",
+            message:error.message ||"Unable to fetch user information.",
+            duration: 5000
+          })
         }
       }
     };
@@ -336,21 +330,7 @@ const WelcomeHeader = () => {
 
       </div>
 
-      {/* ALERT TOASTER */}
-      {showAlert.show && (
-        <AlertToaster
-          show={showAlert.show}
-          message={showAlert.message}
-          status={showAlert.status}
-          duration={4000}
-          onClose={() =>
-            setShowAlert((prev) => ({
-              ...prev,
-              show: false
-            }))
-          }
-        />
-      )}
+    
 
     </div>
   );

@@ -1,4 +1,4 @@
-export const handleImageUpload = (e, setInput, setShowAlert) => {
+export const handleImageUpload = (e, setInput, showToast) => {
     const file = e.target.files?.[0];
 
     // No file selected
@@ -21,12 +21,11 @@ export const handleImageUpload = (e, setInput, setShowAlert) => {
     // Check file type
     if (!allowedTypes.includes(file.type)) {
         // alert(" (JPG, PNG, WEBP, or GIF).");
-        setShowAlert((prev) => ({
-            ...prev,
-            show: true,
+        showToast({
+            status: "error",
             message: "Please upload a valid image format",
-            status: "failed"
-        }))
+            duration: 5000,
+        })
 
         // Reset file input
         e.target.value = "";

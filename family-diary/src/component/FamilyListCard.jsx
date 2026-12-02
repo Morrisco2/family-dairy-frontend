@@ -4,7 +4,7 @@ import {useNavigate} from 'react-router-dom'
 import { apiFetch } from "../utilities/apiRequest";
 import baseUrl from "../utilities/BaseURL";
 import Button from "./Button";
-import AlertToaster from "./toasters/AlertToaster";
+import { useToast } from "../context/ToastContext";
 
 const FamilyListCard = ({
     familyName = "Morrison’s Family",
@@ -16,11 +16,8 @@ const FamilyListCard = ({
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false);
-    const [showAlert, setShowAlert] = useState({
-        show: false,
-        status: "",
-        message: ""
-    })
+
+    const {showToast} = useToast()
     const data = { familyId: familyId }
 
     const backgroundImgStyle = {
@@ -48,21 +45,22 @@ const FamilyListCard = ({
             const res = await req.json()
 
             if (!res.success) {
-                setShowAlert((prev) => ({
-                    show: true,
+      
+                showToast({
+                    status: "error",
                     message: res.message,
-                    status: "failed"
-                }))
-
+                    duration: 5000
+                })
+                
                 return
             }
-
-            setShowAlert((prev)=>({
-                ...prev, show: true,
+            
+            
+            showToast({
+                status: "success",
                 message: res.message,
-                status: "success"
-            }))
-
+                duration: 5000
+            })
             window.location.reload()
 
         } catch (error) {
@@ -106,15 +104,7 @@ const FamilyListCard = ({
                 </div>
             </div>
 
-            {showAlert.show && (
-                <AlertToaster show={showAlert.show}
-                    status={showAlert.status}
-                    message={showAlert.message}
-                    duration={9000}
-                    onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-
-                />
-            )}
+          
         </div>
     );
 };
