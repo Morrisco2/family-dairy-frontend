@@ -11,7 +11,7 @@ import { useToast } from "../context/ToastContext";
 const AnimatedNotificationCount = ({ count }) => {
   const [current, setCurrent] = useState(count);
   const [previous, setPrevious] = useState(null);
-  const {showToast} = useToast()
+  const { showToast } = useToast()
   useEffect(() => {
     if (count === current) return;
 
@@ -46,6 +46,7 @@ const AnimatedNotificationCount = ({ count }) => {
 
 const WelcomeHeader = () => {
   const [data, setData] = useState(null);
+  const [imageFailed, setImageFailed] = useState(false);
 
 
   const navigate = useNavigate();
@@ -243,9 +244,9 @@ const WelcomeHeader = () => {
           setData((prev) =>
             prev
               ? {
-                  ...prev,
-                  notificationCount: countResult.data.count
-                }
+                ...prev,
+                notificationCount: countResult.data.count
+              }
               : prev
           );
         }
@@ -257,7 +258,7 @@ const WelcomeHeader = () => {
 
           showToast({
             status: "error",
-            message:error.message ||"Unable to fetch user information.",
+            message: error.message || "Unable to fetch user information.",
             duration: 5000
           })
         }
@@ -273,17 +274,29 @@ const WelcomeHeader = () => {
   }, []);
 
   // USER PROFILE IMAGE
+  // const backgroundImageStyle = {
+  //   backgroundImage: data?.imageUrl
+  //     ? `url("${data.imageUrl}")`
+  //     : "none",
+  //   backgroundPosition: "center",
+  //   backgroundSize: "cover",
+  //   backgroundRepeat: "no-repeat"
+  // };
+
+  // USER PROFILE IMAGE
+  const username = data?.username || "";
+
+  const profileInitial = username.trim().charAt(0).toUpperCase();
+
   const backgroundImageStyle = {
-    backgroundImage: data?.imageUrl
-      ? `url("${data.imageUrl}")`
-      : "none",
+    backgroundImage:
+      data?.imageUrl && !imageFailed
+        ? `url("${data.imageUrl}")`
+        : "none",
     backgroundPosition: "center",
     backgroundSize: "cover",
-    backgroundRepeat: "no-repeat"
+    backgroundRepeat: "no-repeat",
   };
-
-  // USER NAME
-  const username = data?.username || "";
 
   return (
     <div className="flex items-center justify-between">
@@ -315,22 +328,34 @@ const WelcomeHeader = () => {
         </button>
 
         {/* PROFILE IMAGE */}
+        {/* PROFILE IMAGE */}
         <button
           type="button"
           className="flex justify-between items-center cursor-pointer"
           onClick={() => navigate("/dashboard/my-profile")}
         >
           <div
-            className="flex justify-center items-center p-3 text-2xl h-10 w-10 bg-[#2E5E99] rounded-full text-gray-200 font-semibold overflow-hidden"
+            className="flex justify-center items-center text-2xl h-10 w-10 bg-[#2E5E99] rounded-full text-gray-200 font-semibold overflow-hidden border-2 border-blue-900"
             style={backgroundImageStyle}
           >
-            {!data?.imageUrl && <FaImage />}
+            {data?.imageUrl && !imageFailed ? (
+              <img
+                src={data.imageUrl}
+                alt={`${username}'s profile`}
+                className="h-full w-full object-cover rounded-full"
+                onError={() => setImageFailed(true)}
+              />
+            ) : (
+              <span aria-label="Profile picture fallback">
+                {profileInitial || "U"}
+              </span>
+            )}
           </div>
         </button>
 
       </div>
 
-    
+
 
     </div>
   );

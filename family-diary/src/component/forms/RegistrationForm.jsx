@@ -179,7 +179,7 @@ const {showToast} = useToast()
 
         showToast({
           status: "success",
-          message: res.message || "Registration Successful!",
+          message: res?.message || "Registration Successful!",
           duration: 5000
         })
         navigate("/login");

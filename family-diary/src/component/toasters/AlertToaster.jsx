@@ -30,13 +30,16 @@ const AlertToaster = ({
           className="fixed left-1/2 top-0 z-[9999] -translate-x-1/2"
         >
           <div
-            className={`relative flex min-w-72 max-w-96 justify-between overflow-hidden rounded-xl px-4 py-4 shadow-xl ${
-              status === "success"
+            className={`relative flex min-w-72 max-w-96 justify-between overflow-hidden rounded-xl px-4 py-4 shadow-xl ${status === "success"
                 ? "bg-green-600 text-white"
                 : "bg-red-600 text-white"
-            }`}
+              }`}
           >
-            <p className="font-medium">{message}</p>
+            <p className="font-medium">
+              {typeof message === "string" || typeof message === "number"
+                ? message
+                : message?.message || message?.text || "Something went wrong."}
+            </p>
 
             <button
               type="button"

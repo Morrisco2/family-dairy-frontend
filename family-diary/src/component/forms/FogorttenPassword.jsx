@@ -3,21 +3,20 @@ import Button from "../Button";
 import { NavLink, useNavigate } from "react-router-dom";
 import ModalButton from "../ModalButton";
 import BackgroundGradient from "../../utilities/BackgroundGradient";
-import AlertToaster from "../toasters/AlertToaster";
+import { apiFetch } from "../../utilities/apiRequest";
+import { useToast } from "../../context/ToastContext";
+import baseUrl from "../../utilities/BaseURL";
 
 const FogorttenPassword = () => {
   const navigate = useNavigate();
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState("");
   const [input, setInput] = useState({
     email: localStorage.getItem("email") || "",
   });
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: ""
-  })
+
+
+  const { showToast } = useToast()
   const [verificationStatus, setVerificationStatus] = useState("idle");
   // idle | loading | success | error
   const [verificationMessage, setVerificationMessage] = useState("");
@@ -141,21 +140,63 @@ const FogorttenPassword = () => {
     setInput((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleInputSubmit = (event) => {
-    event.preventDefault();
-    if (!input.email) {
-      setShowAlert((prev)=>({
-        ...prev, show:true,
-        message: "Please enter your email",
-        status: "failed"
-      }))
+const handleInputSubmit = async (event) => {
+  event.preventDefault();
+
+  if (!input.email.trim()) {
+    showToast({
+      status: "error",
+      message: "Please enter your email",
+      duration: 5000,
+    });
+
+    return;
+  }
+
+  try {
+    setIsLoading(true);
+
+    const req = await apiFetch(
+      `${baseUrl}/auth/reset-password/send-token`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(input),
+      }
+    );
+
+    const res = await req.json();
+
+    console.log("Reset password token response:", res);
+
+    // Check the actual HTTP response and backend success property
+    if (!req.ok || !res.success) {
+      showToast({
+        status: "error",
+        message: res.message || "Unable to send reset password token.",
+        duration: 5000,
+      });
+
       return;
     }
 
     setSubmitted(true);
-    setIsLoading(false);
-  };
 
+  } catch (error) {
+    console.error("Reset password request failed:", error);
+
+    showToast({
+      status: "error",
+      message: error.message || "Unable to send reset password token.",
+      duration: 5000,
+    });
+
+  } finally {
+    setIsLoading(false);
+  }
+};
   return (
     <div className="min-h-screen  flex justify-start flex-col py-5 items-center relative overflow-hidden ">
       <BackgroundGradient />
@@ -168,7 +209,7 @@ const FogorttenPassword = () => {
           Reset Password
         </h1>
         <div>
-         
+
         </div>
         <form onSubmit={handleInputSubmit}>
           <div className="relative w-80 mt-10">
@@ -176,7 +217,7 @@ const FogorttenPassword = () => {
               name="email"
               value={input.email}
               onChange={handleInputChange}
-              type="email"
+              type="text"
               id="email"
               placeholder=" "
               className="peer w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent  rounded-md"
@@ -192,7 +233,7 @@ const FogorttenPassword = () => {
             </label>
           </div>
           <div className="mt-5">
-            <Button type="submit" primary text="Submit" loading={isLoading} />
+            <Button type="submit" primary text={`${isLoading?'sending mail...':'Submit'}`} loading={isLoading} />
           </div>
         </form>
         <div className="">
@@ -317,10 +358,10 @@ const FogorttenPassword = () => {
 
                 <p
                   className={`absolute mt-40 text-lg font-semibold ${verificationStatus === "success"
-                      ? "text-green-600"
-                      : verificationStatus === "error"
-                        ? "text-red-600"
-                        : "text-[#2E5E99]"
+                    ? "text-green-600"
+                    : verificationStatus === "error"
+                      ? "text-red-600"
+                      : "text-[#2E5E99]"
                     }`}>
                   {verificationStatus === "loading"
                     ? "Verifying..."
@@ -333,17 +374,7 @@ const FogorttenPassword = () => {
         </div>
       )}
 
-      {showAlert.show && (
-        <div>
-          <AlertToaster
-            show={showAlert.show}
-            message={showAlert.message}
-            status={showAlert.status}
-            duration={5000}
-            onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-          />
-        </div>
-      )}
+
     </div>
   );
 };
