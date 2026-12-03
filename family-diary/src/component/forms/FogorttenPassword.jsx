@@ -26,6 +26,31 @@ const FogorttenPassword = () => {
   const inputRefs = useRef([]);
 
   // Handles typing
+  // const handleOtpChange = (value, index) => {
+  //   // Allow only numbers
+  //   if (!/^\d*$/.test(value)) return;
+
+  //   const digit = value.slice(-1);
+
+  //   const newOtp = [...otp];
+  //   newOtp[index] = digit;
+
+  //   setOtp(newOtp);
+
+  //   // Move to next input
+  //   if (digit && index < 5) {
+  //     inputRefs.current[index + 1]?.focus();
+  //   }
+
+  //   const token = newOtp.join("");
+
+  //   // Auto submit when complete
+  //   if (!newOtp.includes("") && token.length === 6) {
+  //     handleTokenSubmit(token);
+  //   }
+  // };
+
+  // Handles typing
   const handleOtpChange = (value, index) => {
     // Allow only numbers
     if (!/^\d*$/.test(value)) return;
@@ -44,8 +69,8 @@ const FogorttenPassword = () => {
 
     const token = newOtp.join("");
 
-    // Auto submit when complete
-    if (!newOtp.includes("") && token.length === 6) {
+    // Auto-submit only when all six digits are filled
+    if (/^\d{6}$/.test(token)) {
       handleTokenSubmit(token);
     }
   };
@@ -72,6 +97,32 @@ const FogorttenPassword = () => {
   };
 
   // Handles Paste
+  // const handlePaste = (e) => {
+  //   e.preventDefault();
+
+  //   const pasted = e.clipboardData
+  //     .getData("text")
+  //     .replace(/\D/g, "")
+  //     .slice(0, 6);
+
+  //   if (!pasted) return;
+
+  //   const newOtp = ["", "", "", "", "", ""];
+
+  //   pasted.split("").forEach((digit, index) => {
+  //     newOtp[index] = digit;
+  //   });
+
+  //   setOtp(newOtp);
+
+  //   inputRefs.current[Math.min(pasted.length - 1, 5)]?.focus();
+
+  //   // Auto submit
+  //   if (pasted.length === 6) {
+  //     handleTokenSubmit(pasted);
+  //   }
+  // };
+
   const handlePaste = (e) => {
     e.preventDefault();
 
@@ -92,47 +143,156 @@ const FogorttenPassword = () => {
 
     inputRefs.current[Math.min(pasted.length - 1, 5)]?.focus();
 
-    // Auto submit
-    if (pasted.length === 6) {
+    // Auto-submit only when the pasted token has six digits
+    if (/^\d{6}$/.test(pasted)) {
       handleTokenSubmit(pasted);
     }
   };
 
   // handle token submission
-  const handleTokenSubmit = async (token) => {
+  // const handleTokenSubmit = async (token) => {
+  //   const data = {
+  //     token
+  //   }
+
+  //   if (condition) {
+
+  //   }
+  //   try {
+  //     setVerificationStatus("loading");
+
+  //     // const response = await verifyToken(token);
+
+  //     // your API call above
+
+  //     try {
+  //       const req = await apiFetch(`${baseUrl}/auth/reset-password/confirm-token`, {
+  //         method: "PATCH",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify(data),
+
+  //       })
+
+  //       const res = await req.json();
+  //       console.log(res);
+  //     } catch (error) {
+  //       showToast({
+  //         status: "error",
+  //         message: "check your internet connection and try again",
+  //         duration: 5000
+  //       })
+  //     }
+
+
+  //     setVerificationMessage("Verified Successfully");
+  //     setVerificationStatus("success");
+
+
+
+
+  //   } catch (error) {
+  //     setVerificationMessage(
+  //       error?.response?.data?.message || "Verification Failed",
+  //       setVerificationStatus("error"),
+  //     );
+
+  //     setVerificationStatus("error");
+
+  //     setTimeout(() => {
+  //       setVerificationStatus("idle");
+  //     }, 1800);
+  //   }
+  // };
+  // Handles token submission
+  const handleTokenSubmit = async (eventOrToken) => {
+    // Prevent the form from refreshing the page
+    if (eventOrToken?.preventDefault) {
+      eventOrToken.preventDefault();
+    }
+
+    // Get token from auto-submit or form submission
+    const token =
+      typeof eventOrToken === "string"
+        ? eventOrToken
+        : otp.join("");
+
+    // Do not submit unless the token is completely filled
+    if (!/^\d{6}$/.test(token)) {
+      showToast({
+        status: "error",
+        message: "Please enter the complete six-digit verification code.",
+        duration: 5000,
+      });
+
+      return;
+    }
+
+    // Prevent duplicate submissions
+    if (verificationStatus === "loading") {
+      return;
+    }
+
+    const data = {
+      token,
+    };
+
     try {
       setVerificationStatus("loading");
+      setVerificationMessage("");
 
-      // const response = await verifyToken(token);
+      const req = await apiFetch(
+        `${baseUrl}/auth/reset-password/confirm-token`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        }
+      );
 
-      // your API call above
+      const res = await req.json();
 
-      setVerificationMessage("Verified Successfully");
+      console.log(res);
+
+      // Check the actual HTTP response and backend response
+      if (!req.ok || !res.success) {
+        throw new Error(
+          res.message || "Token verification failed."
+        );
+      }
+
+      setVerificationMessage(
+        res.message || "Verified Successfully"
+      );
+
       setVerificationStatus("success");
 
-      setTimeout(() => {
-        navigate("/reset-password");
-      }, 500);
-
-      setTimeout(() => {
-        setVerificationStatus("idle");
-
-        // Continue to next page here if needed
-        // navigate("/dashboard");
-      }, 1800);
     } catch (error) {
+      console.error("Token verification failed:", error);
+
       setVerificationMessage(
-        error?.response?.data?.message || "Verification Failed",
-        setVerificationStatus("error"),
+        error.message || "Verification Failed"
       );
 
       setVerificationStatus("error");
+
+      showToast({
+        status: "error",
+        message:
+          error.message ||
+          "Unable to verify the token. Check your internet connection and try again.",
+        duration: 5000,
+      });
 
       setTimeout(() => {
         setVerificationStatus("idle");
       }, 1800);
     }
   };
+
 
   const handleInputChange = (event) => {
     const name = event.target.name;
@@ -140,68 +300,68 @@ const FogorttenPassword = () => {
     setInput((prev) => ({ ...prev, [name]: value }));
   };
 
-const handleInputSubmit = async (event) => {
-  event.preventDefault();
+  const handleInputSubmit = async (event) => {
+    event.preventDefault();
 
-  if (!input.email.trim()) {
-    showToast({
-      status: "error",
-      message: "Please enter your email",
-      duration: 5000,
-    });
-
-    return;
-  }
-
-  try {
-    setIsLoading(true);
-
-    const req = await apiFetch(
-      `${baseUrl}/auth/reset-password/send-token`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(input),
-      }
-    );
-
-    const res = await req.json();
-
-
-    // Check the actual HTTP response and backend success property
-    if (!req.ok || !res.success) {
+    if (!input.email.trim()) {
       showToast({
         status: "error",
-        message: res.message || "Unable to send reset password token.",
+        message: "Please enter your email",
         duration: 5000,
       });
 
       return;
     }
 
-    showToast({
-      status: "success",
-      message: res.message,
-      duration: 5000
-    })
+    try {
+      setIsLoading(true);
 
-    setSubmitted(true);
+      const req = await apiFetch(
+        `${baseUrl}/auth/reset-password/send-token`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(input),
+        }
+      );
 
-  } catch (error) {
-    console.error("Reset password request failed:", error);
+      const res = await req.json();
 
-    showToast({
-      status: "error",
-      message: error.message || "Unable to send reset password token.",
-      duration: 5000,
-    });
 
-  } finally {
-    setIsLoading(false);
-  }
-};
+      // Check the actual HTTP response and backend success property
+      if (!req.ok || !res.success) {
+        showToast({
+          status: "error",
+          message: res.message || "Unable to send reset password token.",
+          duration: 5000,
+        });
+
+        return;
+      }
+
+      showToast({
+        status: "success",
+        message: res.message,
+        duration: 5000
+      })
+
+      setSubmitted(true);
+
+    } catch (error) {
+      console.error("Reset password request failed:", error);
+
+      showToast({
+        status: "error",
+        message: error.message || "Unable to send reset password token.",
+        duration: 5000,
+      });
+
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <div className="min-h-screen  flex justify-start flex-col py-5 items-center relative overflow-hidden ">
       <BackgroundGradient />
@@ -238,7 +398,7 @@ const handleInputSubmit = async (event) => {
             </label>
           </div>
           <div className="mt-5">
-            <Button type="submit" primary text={`${isLoading?'sending mail...':'Submit'}`} loading={isLoading} />
+            <Button type="submit" primary text={`${isLoading ? 'sending mail...' : 'Submit'}`} loading={isLoading} />
           </div>
         </form>
         <div className="">

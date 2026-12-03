@@ -86,7 +86,7 @@ function App() {
 
         <GlobalAlertToaster />
 
-        <div className=" min-h-screen touch-pan-y md:px-52 lg:px-80">
+        <div className=" min-h-screen touch-pan-y md:px-52 lg:px-80 flex justify-center">
           <RouterProvider router={router} />
         </div>
       </ToastProvider>

@@ -8,7 +8,7 @@ const LandingPage = () => {
   const [display, setDisplay] = useState(true)
 
   return (
-    <section className="relative min-h-screen overflow-hidden">
+    <section className="relative min-h-screen overflow-hidden  flex justify-center">
       {display ? (
         <div className="relative min-h-screen overflow-hidden ">
           {/* Top Left Blob */}
@@ -71,7 +71,7 @@ const LandingPage = () => {
           </div>
 
           {/* Your Content */}
-          <div className="relative z-10 py-5 px-5">
+          <div className="relative md:w-lg z-10 py-5 px-5">
             <div className="flex justify-center">
               <img
                 src="./public/images/family-illustraytion.png"
