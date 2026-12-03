@@ -169,7 +169,6 @@ const handleInputSubmit = async (event) => {
 
     const res = await req.json();
 
-    console.log("Reset password token response:", res);
 
     // Check the actual HTTP response and backend success property
     if (!req.ok || !res.success) {
@@ -181,6 +180,12 @@ const handleInputSubmit = async (event) => {
 
       return;
     }
+
+    showToast({
+      status: "success",
+      message: res.message,
+      duration: 5000
+    })
 
     setSubmitted(true);
 
