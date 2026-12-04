@@ -71,7 +71,7 @@ const LandingPage = () => {
           </div>
 
           {/* Your Content */}
-          <div className="relative md:w-lg z-10 py-5 px-5">
+          <div className="relative lg:w-lg z-10 py-5 px-5">
             <div className="flex justify-center">
               <img
                 src="./public/images/family-illustraytion.png"

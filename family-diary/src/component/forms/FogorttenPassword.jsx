@@ -25,31 +25,7 @@ const FogorttenPassword = () => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const inputRefs = useRef([]);
 
-  // Handles typing
-  // const handleOtpChange = (value, index) => {
-  //   // Allow only numbers
-  //   if (!/^\d*$/.test(value)) return;
-
-  //   const digit = value.slice(-1);
-
-  //   const newOtp = [...otp];
-  //   newOtp[index] = digit;
-
-  //   setOtp(newOtp);
-
-  //   // Move to next input
-  //   if (digit && index < 5) {
-  //     inputRefs.current[index + 1]?.focus();
-  //   }
-
-  //   const token = newOtp.join("");
-
-  //   // Auto submit when complete
-  //   if (!newOtp.includes("") && token.length === 6) {
-  //     handleTokenSubmit(token);
-  //   }
-  // };
-
+  
   // Handles typing
   const handleOtpChange = (value, index) => {
     // Allow only numbers
@@ -97,31 +73,6 @@ const FogorttenPassword = () => {
   };
 
   // Handles Paste
-  // const handlePaste = (e) => {
-  //   e.preventDefault();
-
-  //   const pasted = e.clipboardData
-  //     .getData("text")
-  //     .replace(/\D/g, "")
-  //     .slice(0, 6);
-
-  //   if (!pasted) return;
-
-  //   const newOtp = ["", "", "", "", "", ""];
-
-  //   pasted.split("").forEach((digit, index) => {
-  //     newOtp[index] = digit;
-  //   });
-
-  //   setOtp(newOtp);
-
-  //   inputRefs.current[Math.min(pasted.length - 1, 5)]?.focus();
-
-  //   // Auto submit
-  //   if (pasted.length === 6) {
-  //     handleTokenSubmit(pasted);
-  //   }
-  // };
 
   const handlePaste = (e) => {
     e.preventDefault();
@@ -150,62 +101,7 @@ const FogorttenPassword = () => {
   };
 
   // handle token submission
-  // const handleTokenSubmit = async (token) => {
-  //   const data = {
-  //     token
-  //   }
 
-  //   if (condition) {
-
-  //   }
-  //   try {
-  //     setVerificationStatus("loading");
-
-  //     // const response = await verifyToken(token);
-
-  //     // your API call above
-
-  //     try {
-  //       const req = await apiFetch(`${baseUrl}/auth/reset-password/confirm-token`, {
-  //         method: "PATCH",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //         body: JSON.stringify(data),
-
-  //       })
-
-  //       const res = await req.json();
-  //       console.log(res);
-  //     } catch (error) {
-  //       showToast({
-  //         status: "error",
-  //         message: "check your internet connection and try again",
-  //         duration: 5000
-  //       })
-  //     }
-
-
-  //     setVerificationMessage("Verified Successfully");
-  //     setVerificationStatus("success");
-
-
-
-
-  //   } catch (error) {
-  //     setVerificationMessage(
-  //       error?.response?.data?.message || "Verification Failed",
-  //       setVerificationStatus("error"),
-  //     );
-
-  //     setVerificationStatus("error");
-
-  //     setTimeout(() => {
-  //       setVerificationStatus("idle");
-  //     }, 1800);
-  //   }
-  // };
-  // Handles token submission
   const handleTokenSubmit = async (eventOrToken) => {
     // Prevent the form from refreshing the page
     if (eventOrToken?.preventDefault) {
@@ -235,7 +131,9 @@ const FogorttenPassword = () => {
     }
 
     const data = {
+      email: localStorage?.getItem('email') || null,
       token,
+
     };
 
     try {
@@ -269,6 +167,17 @@ const FogorttenPassword = () => {
       );
 
       setVerificationStatus("success");
+      showToast({
+        status: 'success',
+        message: res.message,
+        duration: 5000
+      })
+
+      setTimeout(()=>{
+        navigate('/reset-password')
+      }, 1000)
+      
+      
 
     } catch (error) {
       console.error("Token verification failed:", error);
@@ -346,6 +255,9 @@ const FogorttenPassword = () => {
         message: res.message,
         duration: 5000
       })
+
+      localStorage.setItem('email', input.email)
+      
 
       setSubmitted(true);
 
@@ -465,9 +377,9 @@ const FogorttenPassword = () => {
               <div className="absolute inset-0 bg-[#D0DDED] backdrop-blur-sm flex items-center justify-center z-50">
                 <div
                   className={`w-28 h-28 rounded-full flex items-center justify-center
-      transition-all duration-500 scale-100 animate-pulse
+                              transition-all duration-500 scale-100 animate-pulse
 
-      ${verificationStatus === "success"
+                      ${verificationStatus === "success"
                       ? "bg-green-500"
                       : verificationStatus === "error"
                         ? "bg-red-500"
@@ -523,7 +435,7 @@ const FogorttenPassword = () => {
 
                 <p
                   className={`absolute mt-40 text-lg font-semibold ${verificationStatus === "success"
-                    ? "text-green-600"
+                    ? "text-green-600 px-5 py-3"
                     : verificationStatus === "error"
                       ? "text-red-600"
                       : "text-[#2E5E99]"

@@ -3,11 +3,11 @@ import { FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 import PasswordShowSheet from "../../utilities/PasswordShowSheet";
 import BackgroundGradient from "../../utilities/BackgroundGradient";
 import Button from "../Button";
-import AlertToaster from "../toasters/AlertToaster";
 import { PasswordStrength } from "../../utilities/PasswordStrength";
 import baseUrl from "../../utilities/BaseURL";
 import { apiFetch } from "../../utilities/apiRequest";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../../context/ToastContext";
 
 const ResetPAssword = () => {
   const [submitted, setSubmitted] = useState(false)
@@ -16,11 +16,8 @@ const ResetPAssword = () => {
   const [password, setPassword] = useState("");
   const [showCPassword, setShowCPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("")
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: ""
-  })
+
+  const { showToast } = useToast()
 
   const navigate = useNavigate()
 
@@ -46,86 +43,90 @@ const ResetPAssword = () => {
     setSubmitted(true)
 
     if (!password) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
+      showToast({
+        status: 'error',
         message: "please create new password",
-        status: "failed"
-      }))
+        duration: 5000
+      })
       setSubmitted(false)
       return;
     }
     if (!passwordStrengthCheck().pass) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
+
+      showToast({
+        status: 'error',
         message: "Please Create a stronger password",
-        status: "failed"
-      }))
+        duration: 5000
+      })
       setSubmitted(false)
       return
     }
     if (!confirmPassword) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
+      showToast({
+        status: 'error',
         message: "confirm the password",
-        status: "failed"
-      }))
+        duration: 5000
+      })
       setSubmitted(false)
       return
     }
     if (password.toString().trim() !== confirmPassword.toString().trim()) {
-      setShowAlert((prev) => ({
-        ...prev, show: true,
+      showToast({
+        status: 'error',
         message: "Password Mismatch!",
-        status: "failed"
-
-      }))
+        duration: 5000
+      })
       setSubmitted(false)
       return
     }
 
 
     const changePassword = async () => {
+      const data = {
+        password,
+        email: localStorage.getItem('email') || null
+      }
       try {
-        const request = await apiFetch(`${baseUrl}/reset-password`, {
+        const request = await apiFetch(`${baseUrl}/auth/reset-password/create-password`, {
           method: "PUT",
           headers: {
             "content-Type": "application/json",
           },
-          body: JSON.stringify(password)
+          body: JSON.stringify(data)
         })
 
         const res = await request.json();
 
         if (res.status !== "success") {
-          setShowAlert((prev) => ({
-            ...prev, show: true,
+
+          showToast({
+            status: 'error',
             message: res.message,
-            status: "failed"
-          }))
+            duration: 5000
+          })
 
           return;
         }
 
-        setShowAlert((prev) => ({
-          ...prev, show: true,
+        showToast({
+          status: 'success',
           message: res.message,
-          status: "success"
-        }))
-
+          duration: 5000
+        })
+        
+        localStorage.removeItem('email')
         navigate("/login");
 
         return
 
       } catch (error) {
-        setShowAlert((prev) => ({
-          ...prev, show: true,
+        showToast({
+          status: 'error',
           message: error.message,
-          status: "failed"
-        }))
+          duration: 5000
+        })
 
         setSubmitted(false)
-
-        navigate("/login");
         return
       }
     }
@@ -218,22 +219,10 @@ const ResetPAssword = () => {
             </button>
           </div>
           <div className="mt-10  relative  w-80">
-            <Button primary text="Reset" loading={submitted} type="submit" />
+            <Button primary text={`${submitted ? "Resetting..." : "Reset"}`} loading={submitted} type="submit" />
           </div>
         </div>
       </form>
-
-      {showAlert.show && (
-        <div>
-          <AlertToaster
-            show={showAlert.show}
-            message={showAlert.message}
-            status={showAlert.status}
-            duration={5000}
-            onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-          />
-        </div>
-      )}
     </div>
   );
 };
