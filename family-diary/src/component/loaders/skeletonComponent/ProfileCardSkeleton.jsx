@@ -2,7 +2,7 @@ const ProfileCardSkeleton = ({ forHome = false,  forMyProfile = false, forEvent 
     return (
         <section className="h-45 flex justify-center items-center fade">
 
-            <div className="h-45 w-90 px-3  rounded-3xl bg-gray-300 grid grid-cols-3 gap-4">
+            <div className="h-45 w-full px-3  rounded-3xl bg-gray-300 grid grid-cols-3 gap-4">
 
                 {forHome && (
                     <>
