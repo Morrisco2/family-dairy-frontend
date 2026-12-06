@@ -289,10 +289,10 @@ const handleChangePassword = () => {
     }
     const saveEditedProfileChanges = async () => {
       const data = {
-        name: input.name,
-        email: input.email,
-        phoneNumber: input.phone,
-        dob: input.dob
+        newName: input.name,
+        newEmail: input.email,
+        newPhoneNumber: input.phone,
+        newDob: input.dob
       }
       
       try {
