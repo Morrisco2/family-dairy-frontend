@@ -12,6 +12,7 @@ import {
 
 import { enablePushNotifications } from "../utilities/pushNotification";
 import socket from "../utilities/socket";
+import NotificationLoader from "../component/loaders/skeletonComponent/NotificationLoader";
 
 // Device-specific notification prompt preference
 const PUSH_PROMPT_KEY = "familyDiary_pushPromptDecision";
@@ -250,9 +251,7 @@ const handleEnablePush = async () => {
         )}
 
         {loading ? (
-          <p className="text-gray-500">
-            Loading notifications...
-          </p>
+         <NotificationLoader />
         ) : items.length ? (
           <div className="flex flex-col gap-3 -mt-4">
             {items.map((item) => (

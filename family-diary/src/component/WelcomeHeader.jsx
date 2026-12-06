@@ -328,7 +328,6 @@ const WelcomeHeader = () => {
         </button>
 
         {/* PROFILE IMAGE */}
-        {/* PROFILE IMAGE */}
         <button
           type="button"
           className="flex justify-between items-center cursor-pointer"

@@ -66,6 +66,7 @@ const CreateFamilyForm = ({ setCreateFamily }) => {
       try {
         const request = await apiFetch(`${baseUrl}/family/create-family`, {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json"
           },
