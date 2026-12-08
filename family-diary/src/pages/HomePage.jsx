@@ -26,43 +26,6 @@ const HomePage = () => {
   const [selectFather, setSelectFather] = useState(false)
   const [father, setFather] = useState({ father: "" })
 
-const handleTest = async () => {
-  try {
-    const response = await apiFetch(
-      `${baseUrl}/notifications/admin/test-socket`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          title: "Bakayesima's family Announcement",
-          text: "Notification sent to Bakayesima's family members only"
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        result.message || "Failed to send test notification"
-      );
-    }
-
-
-    console.log("Test notification response:", result);
-
-  } catch (error) {
-    console.error("Test notification failed:", error);
-
-    showToast({
-      status: "error",
-      message: error.message || "Unable to send test notification",
-      duration: 5000
-    })
-  }
-};
 
   const handleChange = (event) => {
     const name = event.target.name;
@@ -153,7 +116,6 @@ const handleTest = async () => {
 
           <div>
             <ProfileCard homePage today user={user[0]} onClick={() => setOpenWishModal(true)} />
-                          <button className="bg-red-300 px-4 mt-4 rounded-3xl" onClick={handleTest}>test notification</button>
 
 
 </div>      )}

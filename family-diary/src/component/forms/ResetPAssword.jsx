@@ -104,8 +104,13 @@ const ResetPAssword = () => {
             message: res.message,
             duration: 5000
           })
+          setSubmitted(false)
 
           return;
+        }
+
+        if (res.status === 401) {
+          
         }
 
         showToast({
@@ -113,7 +118,7 @@ const ResetPAssword = () => {
           message: res.message,
           duration: 5000
         })
-        
+
         localStorage.removeItem('email')
         navigate("/login");
 
