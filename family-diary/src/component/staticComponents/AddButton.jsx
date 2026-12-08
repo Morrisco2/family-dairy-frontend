@@ -56,10 +56,10 @@ const AddButton = () => {
                         onClick={() => {
                           setConfirmAdd(false);
                         }}
-                        className="flex items-center justify-center gap-2 bg-[#2E5E99] text-white px-3 py-2 rounded-md ">
+                        className="flex items-center justify-center gap-2 border-2 border-[#2E5E99] text-[#2E5E99] px-3 py-2 rounded-md ">
                         cancel
                       </button>
-                      <button className="flex items-center justify-center gap-2 bg-red-700 text-white px-3 py-2 rounded-md ">
+                      <button className="flex items-center justify-center gap-2 bg-[#2E5E99] text-white px-3 py-2 rounded-md ">
                         continue
                       </button>
                     </div>
