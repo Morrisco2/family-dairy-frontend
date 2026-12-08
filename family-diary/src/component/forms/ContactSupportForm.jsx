@@ -1,19 +1,17 @@
 import { FaTimes } from "react-icons/fa"
 import Button from "../Button";
 import { useState } from "react";
-import AlertToaster from "../toasters/AlertToaster";
 import baseUrl from "../../utilities/BaseURL";
 import { apiFetch } from "../../utilities/apiRequest";
+import { useToast } from "../../context/ToastContext";
 
 const ContactSupportForm = ({ setContactForm }) => {
 
     const [input, setInput] = useState({ message: "" })
     const [loading, setLoading] = useState(false)
-    const [showAlert, setShowAlert] = useState({
-        show: false,
-        message: "",
-        status: ""
-    })
+
+
+    const {showToast} = useToast()
 
     const handleChange = (event) => {
         const name = event.target.name;
@@ -29,11 +27,11 @@ const ContactSupportForm = ({ setContactForm }) => {
         event.preventDefault()
 
         if (!input.message) {
-            setShowAlert((prev) => ({
-                ...prev, show: true,
-                status: "failed",
-                message: "please describe your problems!"
-            }))
+            showToast({
+                status: "error",
+                message: "please describe your problems!",
+                duration: 5000
+            })
             return
         }
 
@@ -41,40 +39,47 @@ const ContactSupportForm = ({ setContactForm }) => {
 
         const sendSupport = async () => {
             try {
-                const req = await apiFetch(`${baseUrl}/help/in-app-support`, {
+                const req = await apiFetch(`${baseUrl}/user/support`, {
                     method: "POST",
+                    Credentials: "include",
                     headers: {
                         "Content-Type": "application/json"
-                    }
+                    },
+                    body: JSON.stringify(input)
                 })
 
                 const res = await req.json()
 
-                if (res.status.toLowerCase() === "success") {
-                    setShowAlert((prev) => ({
-                        ...prev, show: true,
+                if (res.status === "success") {
+
+                    showToast({
                         status: "success",
-                        message: res.message
-                    }))
-                    setLoading(false)
+                        message: res.message,
+                        duration: 5000
+                    })
+                    setContactForm(false)
 
                     return
                 }
 
-                setShowAlert((prev) => ({
-                    ...prev, show: true,
-                    status: "failed",
-                    message: res.message
-                }))
+                showToast({
+                    status: "error",
+                    message: res.message,
+                    duration: 5000
+                })
 
                 return
 
             } catch (error) {
-                setShowAlert((prev) => ({
-                    ...prev, show: true,
-                    status: "failed",
-                    message: error.message
-                }))
+
+                showToast({
+                    status: "error",
+                    message: error.message,
+                    duration: 5000
+                })
+            } finally {
+                setLoading(false)
+
             }
         }
 
@@ -97,19 +102,14 @@ const ContactSupportForm = ({ setContactForm }) => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div className="relative w-full">
                     <textarea
-                        type="text"
                         id="message"
                         name="message"
                         value={input.message}
                         onChange={handleChange}
                         placeholder=" "
-                        onInput={(e) => {
-                            e.target.style.height = "auto";
-                            e.target.style.height = `${e.target.scrollHeight}px`;
-                        }}
-                        className="peer w-full min-h-20 px-3 py-5 bg-[#D0DDED] font-light outline-none border border-transparent text-sm  rounded-md"
+                        rows={5}
+                        className="peer w-full min-h-32 px-3 py-5 bg-[#D0DDED] font-light outline-none border border-transparent text-sm rounded-md resize-none"
                     />
-
                     <label
                         htmlFor="message"
                         className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 transition-all duration-200 pointer-events-none
@@ -121,20 +121,14 @@ const ContactSupportForm = ({ setContactForm }) => {
                 </div>
 
                 <div>
-                    <Button primary text="Send" type="submit" loading={loading} />
+                    <Button primary text={loading? "Sending...":"Send"} type="submit" loading={loading} />
                 </div>
 
             </form>
-
-            <AlertToaster
-                show={showAlert.show} status={showAlert.status}
-                message={showAlert.message}
-                duration={4000}
-                onClose={() => setShowAlert((prev) => ({ ...prev, show: false }))}
-            />
         </div>
     )
 }
 
 
 export default ContactSupportForm
+

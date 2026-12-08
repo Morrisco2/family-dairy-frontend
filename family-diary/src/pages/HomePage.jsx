@@ -118,7 +118,7 @@ const HomePage = () => {
             <ProfileCard homePage today user={user[0]} onClick={() => setOpenWishModal(true)} />
 
 
-</div>      )}
+          </div>      )}
 
       <div className="flex justify-center gap-2">
         {!loaded ? (

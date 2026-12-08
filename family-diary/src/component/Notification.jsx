@@ -39,7 +39,55 @@ const Notification = ({ notification, onRead, onDismiss }) => {
   };
 
   const handleRejectMember = async () => {
-    alert("member rejected")
+    setBusy(true);
+    const senderId = notification.sender;
+
+    const data = {
+      familyId: notification.relatedId,
+      memberId: notification.sender,
+
+    }
+    console.log(notification);
+    
+    
+    const reject = await apiFetch(
+      `${baseUrl}/family/leader/reject-member`,
+      {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data)
+      }
+    )
+
+    const res = await reject.json();
+
+    if (!res.success ) {
+      setBusy(false)
+      showToast({
+        status: "error",
+        message: res.message,
+        duration: 5000
+      })
+
+      setRejectMember(false)
+      return
+    }
+    
+
+    showToast({
+      status: "success",
+      message: res.message,
+      duration:5000
+    })
+
+    setBusy(false);
+    setRejectMember(false);
+    setOpen(false)
+    return
+    
   }
 
   const handleConfirmMember = async () => {
@@ -47,6 +95,11 @@ const Notification = ({ notification, onRead, onDismiss }) => {
       setBusy(true);
 
       const senderId = notification.sender;
+      const data = {
+        senderId,
+        notificationId: notification._id
+      }
+      
 
       const confirm = await apiFetch(
         `${baseUrl}/family/leader/confirm-member`,
@@ -56,7 +109,7 @@ const Notification = ({ notification, onRead, onDismiss }) => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ senderId }),
+          body: JSON.stringify(data),
         }
       );
 

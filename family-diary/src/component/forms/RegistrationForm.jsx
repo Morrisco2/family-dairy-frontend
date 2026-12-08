@@ -14,29 +14,28 @@ import { useToast } from "../../context/ToastContext";
 const RegistrationForm = () => {
   const [phone, setPhone] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showCPassword, setShowCPassword] = useState(false);
+  const [showCPassword, setShowCpassword] = useState(false);
   const [showPasswordSheet, setShowPasswordSheet] = useState(false);
   const [password, setPassword] = useState("");
   const [cPassword, setCpassword] = useState("");
 
-const {showToast} = useToast()
-  const [loading, setLoading] = useState(false)
+  const { showToast } = useToast();
+  const [loading, setLoading] = useState(false);
+
   const [input, setInput] = useState({
     name: "".toString().trim(),
     email: "".toString().trim(),
     phoneNumber: "".toString().trim(),
     dob: "".toString().trim(),
-    // role: "".toString().trim(),
+    gender: "",
     password: "".toString().trim(),
     image: null,
-    terms: ""
-  })
+    terms: "",
+  });
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
-
-  const formData = new FormData()
-  // handle input change
+  // Handle input change
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
 
@@ -44,118 +43,105 @@ const {showToast} = useToast()
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
-
   };
-
-
 
   // Validate the input fields
   const inputValidator = () => {
-
     if (
       !input.name ||
-      !input.email || !phone || !input.dob || !password
-      // || !input.role
+      !input.email ||
+      !phone ||
+      !input.dob ||
+      !input.gender ||
+      !password
     ) {
-
       showToast({
         status: "error",
-        message: "Please fill all required field!",
-        duration: 5000
-      })
-      return ({ pass: false })
+        message: "Please fill all required fields!",
+        duration: 5000,
+      });
+
+      return { pass: false };
     } else if (PasswordStrength(password).strength < 5) {
       showToast({
         status: "error",
         message: "Create a stronger password",
-        duration: 5000
-      })
-      return ({ pass: false })
-    } else if (password.toString().trim() !== cPassword.toString().trim()) {
+        duration: 5000,
+      });
+
+      return { pass: false };
+    } else if (
+      password.toString().trim() !== cPassword.toString().trim()
+    ) {
       showToast({
         status: "error",
         message: "Password mismatch!",
-        duration: 5000
-      })
-      
-      return ({ pass: false })
+        duration: 5000,
+      });
+
+      return { pass: false };
     } else if (input.terms !== true) {
       showToast({
         status: "error",
         message: "Please accept the terms and conditions",
-        duration: 5000
-      })
+        duration: 5000,
+      });
 
-      return ({ pass: false })
+      return { pass: false };
     }
 
+    return { pass: true };
+  };
 
-
-
-    return ({ pass: true })
-
-
-
-
-  }
-
-  // handle form submission
+  // Handle form submission
   const handleSubmit = (event) => {
-    setLoading(true)
-    setInput((prev) => ({
-      ...prev, phoneNumber: phone, password: password
-    }))
     event.preventDefault();
+    setLoading(true);
 
-    const validatorResult = inputValidator()
+    const validatorResult = inputValidator();
 
     if (validatorResult.pass !== true) {
-      setLoading(false)
-
-      return
-
+      setLoading(false);
+      return;
     }
 
-
     const request = async () => {
-      formData.append('name', input.name);
-      formData.append('email', input.email);
-      formData.append('phoneNumber', phone);
-      formData.append('dob', input.dob);
-      formData.append('password', password);
-      formData.append('terms', input.terms);
+      const formData = new FormData();
+
+      formData.append("name", input.name);
+      formData.append("email", input.email);
+      formData.append("phoneNumber", phone);
+      formData.append("dob", input.dob);
+      formData.append("gender", input.gender);
+      formData.append("password", password);
+      formData.append("terms", input.terms);
+
       if (input.image) {
         formData.append("image", input.image);
       }
 
-
-
       try {
-
-
-
         const req = await apiFetch(`${baseUrl}/auth/register`, {
           method: "POST",
-
-          body: formData
+          body: formData,
         });
-
-
 
         const res = await req.json();
 
         if (res.status !== "success") {
-
           let finalErrorMessage = "Validation Failed";
 
           if (Array.isArray(res.errors) && res.errors.length > 0) {
             finalErrorMessage = res.errors[0].message;
-          } else if (typeof res.message === 'string') {
+          } else if (typeof res.message === "string") {
             try {
               const parsedMessage = JSON.parse(res.message);
-              if (Array.isArray(parsedMessage) && parsedMessage.length > 0) {
-                finalErrorMessage = parsedMessage[0].message;
 
+              if (
+                Array.isArray(parsedMessage) &&
+                parsedMessage.length > 0
+              ) {
+                finalErrorMessage = parsedMessage[0].message;
               } else {
                 finalErrorMessage = res.message;
               }
@@ -164,79 +150,84 @@ const {showToast} = useToast()
             }
           }
 
-          setLoading(false)
+          setLoading(false);
 
           showToast({
             status: "error",
             message: finalErrorMessage,
-            duration: 5000
-          })
+            duration: 5000,
+          });
 
           return;
         }
 
-        setLoading(false)
+        setLoading(false);
 
         showToast({
           status: "success",
           message: res?.message || "Registration Successful!",
-          duration: 5000
-        })
+          duration: 5000,
+        });
+
         navigate("/login");
-
       } catch (error) {
-        setLoading(false)
+        setLoading(false);
 
-        
         showToast({
           status: "error",
-          message: 'something Went Wrong, please try again later',
-          duration: 5000
-        })
+          message:
+            "Something went wrong, please try again later.",
+          duration: 5000,
+        });
       }
     };
 
-
-    request()
-  }
-
+    request();
+  };
 
   return (
     <div className="min-h-screen relative overflow-hidden flex justify-start flex-col py-5 items-center">
       <div
         className="
-      fixed
-      -top-24
-      -left-24
-      w-56
-      h-56
-      rounded-[45%_55%_50%_50%]
-      bg-[#6BA8E5]
-      blur-[70px]
-      opacity-60
-      animate-floating-blob
-      pointer-events-none
-      z-0
-    ">
+          fixed
+          -top-24
+          -left-24
+          w-56
+          h-56
+          rounded-[45%_55%_50%_50%]
+          bg-[#6BA8E5]
+          blur-[70px]
+          opacity-60
+          animate-floating-blob
+          pointer-events-none
+          z-0
+        "
+      >
         <div
           className="
-        absolute
-        inset-5
-        rounded-[50%_45%_55%_50%]
-        bg-[#8CC6FF]
-        blur-[40px]
-        opacity-80
-      "
+            absolute
+            inset-5
+            rounded-[50%_45%_55%_50%]
+            bg-[#8CC6FF]
+            blur-[40px]
+            opacity-80
+          "
         />
       </div>
+
       <div className="p-5 bg-gray-50 w-30 rounded-full shadow-xl shadow-gray-100 flex justify-center items-center">
         <img src="./public/images/logo.png" alt="" className="h-16" />
       </div>
+
       <div className="mt-10">
-        <form className="flex flex-col items-center gap-5" onSubmit={handleSubmit}>
+        <form
+          className="flex flex-col items-center gap-5"
+          onSubmit={handleSubmit}
+        >
           <legend className="text-[#2E5E99] text-2xl font-bold">
             Register
           </legend>
+
           <div className="flex flex-col gap-7">
             <div className="relative w-80">
               <input
@@ -246,18 +237,20 @@ const {showToast} = useToast()
                 value={input.name}
                 placeholder=" "
                 onChange={handleChange}
-                className="peer w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent  rounded-md"
+                className="peer w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent rounded-md"
               />
 
               <label
                 htmlFor="name"
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 transition-all duration-200 pointer-events-none
-                  peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-blue-500  peer-focus:px-1 peer-focus:-translate-y-1/2
-                  peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:text-xs peer-not-placeholder-shown:font-semibold peer-not-placeholder-shown:text-blue-500
-                  peer-not-placeholder-shown:px-1 peer-not-placeholder-shown:-translate-y-1/2">
+                  peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-blue-500 peer-focus:px-1 peer-focus:-translate-y-1/2
+                  peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:text-xs peer-not-placeholder-shown:text-blue-500
+                  peer-not-placeholder-shown:px-1 peer-not-placeholder-shown:-translate-y-1/2"
+              >
                 Full Name
               </label>
             </div>
+
             <div className="relative w-80">
               <input
                 type="email"
@@ -266,22 +259,25 @@ const {showToast} = useToast()
                 value={input.email}
                 onChange={handleChange}
                 placeholder=" "
-                className="peer w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent  rounded-md"
+                className="peer w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent rounded-md"
               />
 
               <label
                 htmlFor="email"
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 transition-all duration-200 pointer-events-none
-                  peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-blue-500  peer-focus:px-1 peer-focus:-translate-y-1/2
-                  peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:text-xs peer-not-placeholder-shown:font-semibold peer-not-placeholder-shown:text-blue-500
-                  peer-not-placeholder-shown:px-1 peer-not-placeholder-shown:-translate-y-1/2">
+                  peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-blue-500 peer-focus:px-1 peer-focus:-translate-y-1/2
+                  peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:text-xs peer-not-placeholder-shown:text-blue-500
+                  peer-not-placeholder-shown:px-1 peer-not-placeholder-shown:-translate-y-1/2"
+              >
                 Email Address
               </label>
             </div>
+
             <div className="relative w-80">
               <label className="font-semibold" htmlFor="phone">
                 Phone
               </label>
+
               <PhoneInput
                 defaultCountry="ng"
                 id="phone"
@@ -294,21 +290,45 @@ const {showToast} = useToast()
               />
             </div>
 
-            <div className="relative flex-1 w-80 flex flex-col">
-              <label className="font-semibold" htmlFor="dob">
-                D.O.B
-              </label>
-              <input
-                type="date"
-                onChange={handleChange}
-                value={input.dob}
-                className="bg-[#D0DDED] h-12 px-3 "
-                id="dob"
-                name="dob"
-              />
+            <div className="relative w-80 flex gap-2">
+              <div className="flex-1">
+                <label className="font-semibold" htmlFor="dob">
+                  D.O.B
+                </label>
+
+                <input
+                  type="date"
+                  onChange={handleChange}
+                  value={input.dob}
+                  className="bg-[#D0DDED] h-12 px-3 w-full"
+                  id="dob"
+                  name="dob"
+                />
+              </div>
+
+              <div className="flex-1">
+                <label className="font-semibold" htmlFor="gender">
+                  Gender
+                </label>
+
+                <select
+                  id="gender"
+                  name="gender"
+                  value={input.gender}
+                  onChange={handleChange}
+                  required
+                  className="bg-[#D0DDED] h-12 px-3 w-full rounded-md outline-none"
+                >
+                  <option value="" disabled>
+                    Select
+                  </option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
             </div>
 
-           
             <div className="relative w-80">
               <input
                 type={showPassword ? "text" : "password"}
@@ -328,26 +348,32 @@ const {showToast} = useToast()
               <label
                 htmlFor="password"
                 className="
-                absolute left-3 top-1/2 -translate-y-1/2
-                text-gray-500 transition-all duration-200
-                pointer-events-none
-                peer-focus:top-0
-                peer-focus:text-xs
-                peer-focus:font-semibold
-                peer-focus:text-blue-500
-                peer-not-placeholder-shown:top-0
-                peer-not-placeholder-shown:text-xs
-                peer-not-placeholder-shown:font-semibold
-                peer-not-placeholder-shown:text-blue-500
-              ">
+                  absolute left-3 top-1/2 -translate-y-1/2
+                  text-gray-500 transition-all duration-200
+                  pointer-events-none
+                  peer-focus:top-0
+                  peer-focus:text-xs
+                  peer-focus:font-semibold
+                  peer-focus:text-blue-500
+                  peer-not-placeholder-shown:top-0
+                  peer-not-placeholder-shown:text-xs
+                  peer-not-placeholder-shown:font-semibold
+                  peer-not-placeholder-shown:text-blue-500
+                "
+              >
                 Create Password
               </label>
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+              >
+                {showPassword ? (
+                  <FiEyeOff size={18} />
+                ) : (
+                  <FiEye size={18} />
+                )}
               </button>
 
               {showPasswordSheet && (
@@ -357,43 +383,52 @@ const {showToast} = useToast()
 
             <div className="relative w-80">
               <input
-                type={showCPassword ? `text` : `password`}
+                type={showCPassword ? "text" : "password"}
                 id="confirmPassword"
                 onChange={(e) => setCpassword(e.target.value)}
                 placeholder=" "
-                className="peer w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent  rounded-md"
+                className="peer w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent rounded-md"
               />
 
               <label
                 htmlFor="confirmPassword"
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 transition-all duration-200 pointer-events-none
-                  peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-blue-500  peer-focus:px-1 peer-focus:-translate-y-1/2
-                  peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:text-xs peer-not-placeholder-shown:font-semibold peer-not-placeholder-shown:text-blue-500
-                  peer-not-placeholder-shown:px-1 peer-not-placeholder-shown:-translate-y-1/2">
+                  peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-blue-500 peer-focus:px-1 peer-focus:-translate-y-1/2
+                  peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:text-xs peer-not-placeholder-shown:text-blue-500
+                  peer-not-placeholder-shown:px-1 peer-not-placeholder-shown:-translate-y-1/2"
+              >
                 Confirm Password
               </label>
 
               <button
                 type="button"
-                onClick={() => setShowCPassword(!showCPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                {showCPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                onClick={() => setShowCpassword(!showCPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+              >
+                {showCPassword ? (
+                  <FiEyeOff size={18} />
+                ) : (
+                  <FiEye size={18} />
+                )}
               </button>
             </div>
 
             <div className="relative w-80">
-              <label className="font-semibold " htmlFor="image">
-                Profile Image(optional)
+              <label className="font-semibold" htmlFor="image">
+                Profile Image (optional)
               </label>
 
               <input
                 id="image"
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
-                onChange={(e) => handleImageUpload(e, setInput, showToast)}
-                className="mt-2 w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent  rounded-md text-gray-400 flex "
+                onChange={(e) =>
+                  handleImageUpload(e, setInput, showToast)
+                }
+                className="mt-2 w-full h-12 px-3 bg-[#D0DDED] font-light outline-none border border-transparent rounded-md text-gray-400 flex"
               />
             </div>
+
             <div className="flex items-start w-full text-sm">
               <input
                 type="checkbox"
@@ -406,7 +441,7 @@ const {showToast} = useToast()
 
               <label
                 htmlFor="terms"
-                className="text-gray-500 leading-5 min-w-0 break-words  ml-2"
+                className="text-gray-500 leading-5 min-w-0 break-words ml-2"
               >
                 I agree to the{" "}
                 <NavLink
@@ -415,8 +450,7 @@ const {showToast} = useToast()
                 >
                   Terms & Conditions
                 </NavLink>{" "}
-                and{" "}
-                <br />
+                and <br />
                 <NavLink
                   to="/legal#privacy"
                   className="text-[#2E5E99] font-semibold underline"
@@ -426,24 +460,30 @@ const {showToast} = useToast()
                 .
               </label>
             </div>
-            <div className=" w-80">
-              <Button text={`${loading?"Registering...":"Register"}`} primary type="submit" loading={loading} />
+
+            <div className="w-80">
+              <Button
+                text={`${loading ? "Registering..." : "Register"}`}
+                primary
+                type="submit"
+                loading={loading}
+              />
             </div>
 
-            <p className="text-gray-500 ">
+            <p className="text-gray-500">
               Already have an account?{" "}
               <NavLink
                 to={"/login"}
-                className={"text-[#2E5E99] font-semibold ml-3"}>
+                className={"text-[#2E5E99] font-semibold ml-3"}
+              >
                 Login
               </NavLink>
             </p>
           </div>
         </form>
       </div>
-      <div>
-       
-      </div>
+
+      <div />
     </div>
   );
 };

@@ -49,7 +49,7 @@ const EventSection = ({
             </>
           )}
 
-          {loaded && data.length > 3 && (
+          {loaded && data.length > 5 && (
             <div className="flex justify-end">
               <button
                   type="button"

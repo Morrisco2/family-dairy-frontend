@@ -10,15 +10,15 @@ const ListSkeleton = ({ isDouble = false, withIcon= true }) => {
 
                 <div className={`${isDouble? 'h-10': "h-full"}  flex items-center `}>
                     {withIcon && (
-                        <div className="w-18 h-18 bg-gray-400 rounded-full  ">
+                        <div className="w-10 h-10 bg-gray-400 rounded-full  ">
                             
                         </div>
                     )}
-                    <div className={ `${isDouble?'h-7':' h-14' } ${withIcon?'hidden':""}  bg-gray-400  w-full`}></div>
+                    <div className={ `${isDouble?'h-7':' h-14' } ${withIcon?'hidden':""}  bg-gray-400  w-full `}></div>
                 </div>
             </div>
             <div className=" flex justify-center items-center w-full">
-                <div className= {`${withIcon? 'w-full':'w-30'} bg-gray-400 h-10  `}>
+                <div className= {`${withIcon? 'w-full':'w-30'} bg-gray-400 h-10 rounded-2xl  `}>
 
                 </div>
             </div>
