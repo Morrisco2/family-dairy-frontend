@@ -19,7 +19,7 @@ const HomePage = () => {
   let loaded = true;
   let empty = false;
 
-  const {showToast} = useToast()
+  const { showToast } = useToast()
 
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [openWishModal, setOpenWishModal] = useState(false);
@@ -92,20 +92,115 @@ const HomePage = () => {
     setSelectedEvent(null);
   }, []);
 
-  const { upComingBirthday, upcomingEvents, meetings, incidents } =
-    useMemo(() => {
-      return {
-        upComingBirthday: eventsDemoData.filter(
-          (item) => item.type === "birthday" && item.status === "upcoming",
-        ),
 
-        upcomingEvents: eventsDemoData.filter(
-          (item) => item.type === "meeting" || item.type === "events",
-        ),
 
-        incidents: eventsDemoData.filter((item) => item.type === "incident"),
-      };
-    }, []);
+  const {
+    upComingBirthday,
+    upcomingEvents,
+    incidents,
+  } = useMemo(() => {
+    const now = new Date();
+
+    const validStartDate = (item) => {
+      if (!item.startsAt) return null;
+
+      const date = new Date(item.startsAt);
+
+      return Number.isNaN(date.getTime()) ? null : date;
+    };
+
+    const isUpcoming = (item) => {
+      const startDate = validStartDate(item);
+
+      return (
+        item.status === "scheduled" &&
+        startDate &&
+        startDate >= now
+      );
+    };
+
+    const calendarRecords = eventsDemoData.filter(
+      (item) => item.recordType === "event"
+    );
+
+    return {
+      upComingBirthday: calendarRecords.filter(
+        (item) =>
+          item.eventType === "birthday" &&
+          isUpcoming(item)
+      ),
+
+      upcomingEvents: calendarRecords.filter(
+        (item) =>
+          item.eventType !== "birthday" &&
+          isUpcoming(item)
+      ),
+
+      incidents: eventsDemoData.filter(
+        (item) => item.recordType === "incident"
+      ),
+    };
+  }, []);
+
+
+  // const {
+  //   upComingBirthday,
+  //   upcomingEvents,
+  //   incidents,
+  // } = useMemo(() => {
+  //   const now = new Date();
+
+  //   const validStartDate = (item) => {
+  //     if (!item.startsAt) return null;
+
+  //     const date = new Date(item.startsAt);
+
+  //     return Number.isNaN(date.getTime()) ? null : date;
+  //   };
+
+  //   const isUpcoming = (item) => {
+  //     const startDate = validStartDate(item);
+
+  //     return (
+  //       item.status === "scheduled" &&
+  //       startDate &&
+  //       startDate >= now
+  //     );
+  //   };
+
+  //   const isPast = (item) => {
+  //     const startDate = validStartDate(item);
+
+  //     return (
+  //       item.status === "completed" ||
+  //       (startDate && startDate < now)
+  //     );
+  //   };
+
+  //   const calendarRecords = eventsDemoData.filter((item) =>
+  //     ["event", "meeting", "birthday"].includes(item.recordType)
+  //   );
+
+  //   return {
+  //     upComingBirthday: calendarRecords.filter(
+  //       (item) =>
+  //         item.recordType === "birthday" &&
+  //         isUpcoming(item)
+  //     ),
+
+  //     upcomingEvents: calendarRecords.filter(
+  //       (item) =>
+  //         ["event", "meeting"].includes(item.recordType) &&
+  //         isUpcoming(item)
+  //     ),
+
+
+  //     incidents: eventsDemoData.filter(
+  //       (item) => item.recordType === "incident"
+  //     ),
+  //   };
+  // }, []);
+
 
   return (
     <div className="py-3 px-4 flex flex-col gap-6 min-h-screen pb-48">
@@ -114,11 +209,11 @@ const HomePage = () => {
         <ProfileCardSkeleton forHome forEvent={false} />
       ) : (
 
-          <div>
-            <ProfileCard homePage today user={user[0]} onClick={() => setOpenWishModal(true)} />
+        <div>
+          <ProfileCard homePage today user={user[0]} onClick={() => setOpenWishModal(true)} />
 
 
-          </div>      )}
+        </div>)}
 
       <div className="flex justify-center gap-2">
         {!loaded ? (
@@ -140,10 +235,10 @@ const HomePage = () => {
           <div>
             <EventSection
               title="Upcoming Birthday"
-              emptyText="No Event Found"
+              emptyText="No Upcoming Birthday Found"
               data={upComingBirthday}
-              loaded={loaded}
-              empty={empty}
+              loaded={true}
+              empty={upComingBirthday.length === 0}
               onSelect={handleSelectEvent}
             />
           </div>
@@ -160,10 +255,10 @@ const HomePage = () => {
           <div>
             <EventSection
               title="Upcoming Events"
-              emptyText="No Meeting Found"
+              emptyText="No Upcoming Event Found"
               data={upcomingEvents}
-              loaded={loaded}
-              empty={empty}
+              loaded={true}
+              empty={upcomingEvents.length === 0}
               onSelect={handleSelectEvent}
             />
 
@@ -178,13 +273,13 @@ const HomePage = () => {
             <ListSkeleton />
           </div>
         ) : (
-            <div>
+          <div>
             <EventSection
               title="Incidents"
               emptyText="No Incident Found"
               data={incidents}
-              loaded={loaded}
-              empty={empty}
+              loaded={true}
+              empty={incidents.length === 0}
               onSelect={handleSelectEvent}
             />
 
@@ -261,7 +356,7 @@ const HomePage = () => {
         </div>
       )}
 
-     
+
     </div>
   );
 };

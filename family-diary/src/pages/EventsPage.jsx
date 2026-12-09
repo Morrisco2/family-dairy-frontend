@@ -27,23 +27,30 @@ const EventsPage = () => {
   }, []);
 
   const { events, upcoming, pastEvents, incidents } = useMemo(() => {
+    const now = new Date();
+
+    const normalEvents = eventsDemoData.filter((item) =>
+      ["event", "meeting", "birthday"].includes(item.recordType)
+    );
+
     return {
-      events: eventsDemoData.filter(
-        (item) => item.type === "events" || item.type === "birthday",
+      events: normalEvents,
+
+      upcoming: normalEvents.filter(
+        (item) =>
+          item.status === "scheduled" &&
+          new Date(item.startsAt) >= now
       ),
 
-      upcoming: eventsDemoData.filter(
+      pastEvents: normalEvents.filter(
         (item) =>
-          (item.type === "events" || item.type === "birthday") &&
-          item.status === "upcoming",
-      ),
-      pastEvents: eventsDemoData.filter(
-        (item) =>
-          (item.type === "events" || item.type === "birthday") &&
-          item.status === "completed",
+          ["completed", "scheduled", "cancelled"].includes(item.status) &&
+          new Date(item.startsAt) < now
       ),
 
-      incidents: eventsDemoData.filter((item) => item.type === "incident"),
+      incidents: eventsDemoData.filter(
+        (item) => item.recordType === "incident"
+      ),
     };
   }, []);
 
