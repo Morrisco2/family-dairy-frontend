@@ -285,7 +285,7 @@ const eventsDemoData = [
     family: "000000000000000000000100",
     createdBy: "000000000000000000000200",
 
-    recordType: "birthday",
+    recordType: "event",
     eventType: "birthday",
     title: "Grace Adibor's Birthday",
     category: "birthday",

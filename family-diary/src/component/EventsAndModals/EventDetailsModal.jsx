@@ -32,7 +32,7 @@ const getEventDate = (startsAt, timezone = "UTC") => {
 
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
     timeZone: timezone,
   }).format(date);
