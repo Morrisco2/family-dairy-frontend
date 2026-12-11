@@ -7,6 +7,7 @@ import { apiFetch } from "../../utilities/apiRequest";
 import baseUrl from "../../utilities/BaseURL";
 import Button from "../Button";
 import { useToast } from "../../context/ToastContext";
+import SpinLoader from "../loaders/SpinLoader";
 
 const RequireNoFamily = () => {
     const [status, setStatus] = useState("checking");
@@ -174,6 +175,7 @@ const RequireNoFamily = () => {
 
 
     const handleCancelRequest = async (familyId, familyName) => {
+        
         const familyDetails = {
             familyId, familyName
         }
@@ -223,9 +225,7 @@ const RequireNoFamily = () => {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center gap-3">
                 <div className="w-8 h-8 border-4 border-[#2E5E99] border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm text-gray-500">
-                    Checking your family membership...
-                </p>
+                <SpinLoader text="Checking your family membership..." />
             </div>
         );
     }

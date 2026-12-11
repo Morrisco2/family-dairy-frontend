@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { PhoneInput } from "react-international-phone";
+import { useContext } from "react";
+import FamilyContext from "../context/FamilyContext";
+import { FaUsers, FaChevronDown } from "react-icons/fa";
 import {
   FaCalendarCheck,
   FaEdit,
@@ -23,13 +26,21 @@ import { apiFetch } from "../utilities/apiRequest";
 import ContactSupportForm from "../component/forms/ContactSupportForm";
 import { useToast } from "../context/ToastContext";
 import ProfileAccountDetailSkeleton from "../component/loaders/skeletonComponent/profileAccountDetailSkeleton";
+import JoinFamilyPage from "./JoinFamilyPage";
 
 const MyProfilePage = () => {
   const navigate = useNavigate();
+  const {
+    families = [],
+    selectedFamilyId,
+    setSelectedFamilyId,
+    selectedFamily,
+  } = useContext(FamilyContext);
   const [editPicture, setEditPicture] = useState(false);
   const [editDetail, setEditDetail] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [profile, setProfile] = useState(null);
+  const [showAllFamilies, setShowAllFamilies] = useState(false);
 
   const [input, setInput] = useState({
     name: "",
@@ -42,6 +53,7 @@ const MyProfilePage = () => {
   const { showToast } = useToast()
   const [loading, setLoading] = useState(false)
   const [contactForm, setContactForm] = useState(false)
+  const [showJoinFamily, setShowJoinFamily] = useState(false);
 
 
   useEffect(() => {
@@ -370,6 +382,193 @@ const MyProfilePage = () => {
         )}
       </div>
 
+
+      {/* FAMILIES SECTION */}
+
+
+      <div className="flex flex-col gap-5 mt-5">
+        <div className="flex justify-between items-center">
+          <h1 className="text-xl font-semibold text-[#2E5E99]">
+            Families
+          </h1>
+
+          <FaUsers className="text-xl text-[#2E5E99]" />
+        </div>
+
+        {!loaded ? (
+          <ProfileAccountDetailSkeleton />
+        ) : (
+          <div className="flex flex-col gap-7 bg-[#D0DDED] px-4 py-5 rounded-2xl">
+
+            {/* ACTIVE FAMILY */}
+
+            <div>
+              <div className="flex justify-between items-center">
+                <p className="text-sm font-semibold text-[#2E5E99]">
+                  Active Family
+                </p>
+
+                <span className="text-xs bg-[#2E5E99] text-white px-3 py-1 rounded-full">
+                  Active
+                </span>
+              </div>
+
+              {selectedFamily ? (
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-700">
+                    {selectedFamily.familyName}
+                  </h2>
+
+                  <p className="text-xs text-gray-500 mt-1">
+                    You are currently viewing this family.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-gray-600">
+                  No active family selected.
+                </p>
+              )}
+            </div>
+
+            {/* OTHER FAMILIES */}
+
+            <div className="flex flex-col gap-3">
+              <h2 className="font-semibold text-[#2E5E99]">
+                Other Families
+              </h2>
+
+              {(() => {
+                const otherFamilies = families.filter(
+                  (family) => family._id !== selectedFamilyId
+                );
+
+                const shouldCollapse = otherFamilies.length > 3;
+
+                const visibleFamilies = shouldCollapse
+                  ? otherFamilies.slice(0, 2)
+                  : otherFamilies;
+
+                const remainingFamilies = shouldCollapse
+                  ? otherFamilies.slice(2)
+                  : [];
+
+                const renderFamilyCard = (family) => (
+                  <div
+                    key={family._id}
+                    className=" flex justify-between items-center gap-3 px-4 py-4 rounded-2xl"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="bg-[#2E5E99] text-white rounded-full w-10 h-10 flex items-center justify-center shrink-0">
+                        <FaUsers />
+                      </div>
+
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-gray-700 truncate">
+                          {family.familyName}
+                        </h3>
+
+                        <p className="text-xs text-gray-500">
+                          {String(family.leader?.id) === String(profile?.id)
+                            ? "Family leader"
+                            : "Family member"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      long={false}
+                      primary
+                      text="Switch To"
+                      onClick={() => setSelectedFamilyId(family._id)}
+                    />
+                  </div>
+                );
+
+                return otherFamilies.length > 0 ? (
+                  <>
+                    {/* ALWAYS VISIBLE FAMILIES */}
+
+                    <div className="flex flex-col gap-3">
+                      {visibleFamilies.map(renderFamilyCard)}
+                    </div>
+
+                    {/* COLLAPSIBLE FAMILIES */}
+
+                    {shouldCollapse && (
+                      <div
+                        className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${showAllFamilies
+                            ? "grid-rows-[1fr]"
+                            : "grid-rows-[0fr]"
+                          }`}
+                      >
+                        <div className="overflow-hidden min-h-0">
+                          <div
+                            className={`flex flex-col gap-3 transition-all duration-500 ${showAllFamilies
+                                ? "opacity-100 translate-y-0"
+                                : "opacity-0 -translate-y-3"
+                              }`}
+                          >
+                            {remainingFamilies.map(renderFamilyCard)}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* VIEW ALL / SHOW LESS */}
+
+                    {shouldCollapse && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowAllFamilies((previous) => !previous)
+                        }
+                        className="self-center flex items-center gap-2 text-xs font-semibold text-[#2E5E99] bg-white/60 hover:bg-white px-4 py-2 rounded-full transition-all duration-300 hover:shadow-sm active:scale-95"
+                      >
+                        {showAllFamilies
+                          ? "Show less"
+                          : `View all ${otherFamilies.length} families`}
+
+                        <FaChevronDown
+                          className={`transition-transform duration-500 ${showAllFamilies ? "rotate-180" : "rotate-0"
+                            }`}
+                        />
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <small className="text-xs text-gray-500">
+                    You don't have any other families.
+                  </small>
+                );
+              })()}
+            </div>
+
+            {/* JOIN NEW FAMILY */}
+
+            <div className="py-4 rounded-2xl flex justify-between items-center gap-3">
+              <div>
+                <h3 className="font-semibold text-[#2E5E99]">
+                  Join a New Family
+                </h3>
+
+                <p className="text-xs text-gray-500 mt-1">
+                  Connect with another family.
+                </p>
+              </div>
+
+              <Button
+                long={false}
+                primary
+                text="Join family"
+                onClick={() => setShowJoinFamily(true)}
+              />
+            </div>
+
+          </div>
+        )}
+      </div>
+
+
       <div className="flex flex-col gap-5 mt-5">
         <div className="flex justify-between">
           <h1 className="text-xl font-semibold text-[#2E5E99]">
@@ -622,7 +821,14 @@ const MyProfilePage = () => {
           <ContactSupportForm setContactForm={setContactForm} />
         </div>
       )}
-
+      {showJoinFamily && (
+        <div >
+          <JoinFamilyPage
+            isModal
+            onClose={() => setShowJoinFamily(false)}
+          />
+        </div>
+      )}
     </div>
   );
 };

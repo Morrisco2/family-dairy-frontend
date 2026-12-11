@@ -46,8 +46,9 @@ const getDateAndTime = (startsAt, timezone = TIMEZONE) => {
   };
 };
 
-const EventForm = ({ event, onClick }) => {
+const EventForm = ({ event, onClick, familyId }) => {
   const navigate = useNavigate();
+  const currentFamilyId = familyId || (typeof event?.family === "string" ? event.family : event?.family?._id);
 
   const existingRecordType = event?.recordType || event?.type || "event";
 
@@ -125,7 +126,7 @@ const EventForm = ({ event, onClick }) => {
       return;
     }
 
-   
+
     const startsAt = new Date(
       `${input.date}T${input.time}:00+01:00`
     );
@@ -135,9 +136,16 @@ const EventForm = ({ event, onClick }) => {
       return;
     }
 
+    if (!currentFamilyId) {
+      showMessage("Please select a family before creating an event.");
+      return;
+    }
+
     const recordType = isIncident ? "incident" : "event";
 
     const eventData = {
+      familyId: currentFamilyId,
+
       recordType,
       eventType: input.eventType,
       title: input.title.trim(),
@@ -314,11 +322,10 @@ const EventForm = ({ event, onClick }) => {
           {/* Birthday-specific fields */}
 
           <div
-            className={`grid transition-all duration-300 ease-in-out ${
-              isBirthday
-                ? "grid-rows-[1fr] opacity-100"
-                : "grid-rows-[0fr] opacity-0"
-            }`}
+            className={`grid transition-all duration-300 ease-in-out ${isBirthday
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+              }`}
           >
             <div className="overflow-hidden">
               {isBirthday && (
@@ -374,11 +381,10 @@ const EventForm = ({ event, onClick }) => {
           {/* Incident-specific fields */}
 
           <div
-            className={`grid transition-all duration-300 ease-in-out ${
-              isIncident
-                ? "grid-rows-[1fr] opacity-100"
-                : "grid-rows-[0fr] opacity-0"
-            }`}
+            className={`grid transition-all duration-300 ease-in-out ${isIncident
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+              }`}
           >
             <div className="overflow-hidden">
               {isIncident && (

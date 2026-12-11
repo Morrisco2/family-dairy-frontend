@@ -1,6 +1,6 @@
-const SpinLoader = () => {
+const SpinLoader = ({text=""}) => {
     return (
-        <div className="h-screen w-screen px-10 flex flex-col gap-5 justify-center items-center bg-[#2E5E99]">
+        <div className="h-screen w-screen px-10 flex flex-col gap-5 justify-center items-center bg-black/50">
 
             <div className="relative h-45 w-45 flex justify-center items-center">
 
@@ -15,7 +15,7 @@ const SpinLoader = () => {
                 </div>
 
             </div>
-            <h1 className="text-white font-bold text-2xl">Family Diary</h1>
+            <p className="text-white font-bold">{text}</p>
 
         </div>
     )
