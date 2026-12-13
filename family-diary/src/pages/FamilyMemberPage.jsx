@@ -1,11 +1,8 @@
-import React, { useState } from "react";
-import BackgroundGradient from "../utilities/BackgroundGradient";
-import WelcomeHeader from "../component/WelcomeHeader";
+import  { useState } from "react";
 import PageTitleCard from "../component/PageTitleCard";
 import { useNavigate } from "react-router-dom";
 import AddFamilyMember from "../component/AddFamilyMember";
 import TotalValueCard from "../component/TotalValueCard";
-import { FaEdit, FaTrash } from "react-icons/fa";
 import SearchBar from "../component/SearchBar";
 import MemberCard from "../component/MemberCard";
 import PageTitleSkeleton from "../component/loaders/skeletonComponent/PageTitleSkeleton";

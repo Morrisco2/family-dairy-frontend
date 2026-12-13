@@ -4,8 +4,10 @@ import { dismissNotification, markNotificationRead } from "../utilities/notifica
 import baseUrl from "../utilities/BaseURL";
 import { apiFetch } from "../utilities/apiRequest";
 import { useToast } from "../context/ToastContext";
+import { useFamily } from "../context/FamilyContext";
 
 const Notification = ({ notification, onRead, onDismiss }) => {
+  const {refreshFamilies} = useFamily()
   const [open, setOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -95,9 +97,11 @@ const Notification = ({ notification, onRead, onDismiss }) => {
       setBusy(true);
 
       const senderId = notification.sender;
+      
       const data = {
         senderId,
-        notificationId: notification._id
+        notificationId: notification._id,
+        familyId: notification.relatedId
       }
       
 
@@ -121,7 +125,7 @@ const Notification = ({ notification, onRead, onDismiss }) => {
         setConfirmMember(false);
         setOpen(false);
 
-
+        refreshFamilies(res.data.family._id)
         showToast({
           status: 'success',
           message: res.message,

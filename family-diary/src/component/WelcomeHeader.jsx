@@ -127,10 +127,7 @@ const WelcomeHeader = () => {
           notificationCount: result.data.count
         }));
 
-        console.log(
-          "Unread notification count updated:",
-          result.data.count
-        );
+
       }
     } catch (error) {
       console.error(
@@ -143,7 +140,6 @@ const WelcomeHeader = () => {
   // SOCKET.IO USEEFFECT
   useEffect(() => {
     const handleNewNotification = () => {
-      console.log("New notification event received!");
 
       playNotificationSound();
 
@@ -151,13 +147,11 @@ const WelcomeHeader = () => {
     };
 
     const handleNotificationCountUpdate = () => {
-      console.log("Notification count update event received!");
 
       fetchUnreadCount();
     };
 
     const handleConnect = () => {
-      console.log("Socket connected:", socket.id);
     };
 
     const handleConnectError = (error) => {
@@ -165,7 +159,6 @@ const WelcomeHeader = () => {
     };
 
     const handleDisconnect = (reason) => {
-      console.log("Socket disconnected:", reason);
     };
 
     // REGISTER SOCKET LISTENERS
@@ -236,10 +229,7 @@ const WelcomeHeader = () => {
           countResponse.ok &&
           countResult.success
         ) {
-          console.log(
-            "Notification count response is:",
-            countResult.data
-          );
+   
 
           setData((prev) =>
             prev

@@ -11,7 +11,6 @@ const MemberCard = ({
   };
 
   const nameLength = user.name.length
-  console.log(nameLength>30);
   
   return (
     <button className="w-full" onClick={onClick}>

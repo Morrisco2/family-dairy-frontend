@@ -1,16 +1,19 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../Button";
-import AlertToaster from "../toasters/AlertToaster";
 import baseUrl from "../../utilities/BaseURL";
 import { apiFetch } from "../../utilities/apiRequest";
-
-const TIMEZONE = "Africa/Lagos";
+import { useFamily } from "../../context/FamilyContext";
+import { useToast } from "../../context/ToastContext";
+import { useEvents } from "../../context/EventContext.jsx";
+// const TIMEZONE = "Africa/Lagos";
+const TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 const getDateAndTime = (startsAt, timezone = TIMEZONE) => {
   if (!startsAt) {
     return { date: "", time: "" };
   }
+
 
   const date = new Date(startsAt);
 
@@ -46,8 +49,22 @@ const getDateAndTime = (startsAt, timezone = TIMEZONE) => {
   };
 };
 
-const EventForm = ({ event, onClick, familyId }) => {
+  const createDateInDeviceTimezone = (date, time) => {
+    const localDate = new Date(`${date}T${time}:00`);
+
+    if (Number.isNaN(localDate.getTime())) {
+      return null;
+    }
+
+    return localDate;
+  };
+
+const EventForm = ({ event, onClick, familyId, setAddEvent}) => {
   const navigate = useNavigate();
+  const { activeFamily } = useFamily()
+  const { refreshEvents } = useEvents();
+
+  
   const currentFamilyId = familyId || (typeof event?.family === "string" ? event.family : event?.family?._id);
 
   const existingRecordType = event?.recordType || event?.type || "event";
@@ -63,12 +80,7 @@ const EventForm = ({ event, onClick, familyId }) => {
 
   const [submitted, setSubmitted] = useState(false);
 
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: "",
-  });
-
+  const {showToast} = useToast()
   const [input, setInput] = useState({
     title: event?.title ?? "",
     eventType: existingEventType,
@@ -94,13 +106,6 @@ const EventForm = ({ event, onClick, familyId }) => {
     }));
   };
 
-  const showMessage = (message, status = "failed") => {
-    setShowAlert({
-      show: true,
-      message,
-      status,
-    });
-  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -112,39 +117,63 @@ const EventForm = ({ event, onClick, familyId }) => {
       !input.time ||
       !input.description.trim()
     ) {
-      showMessage("Please fill all required fields.");
+        showToast({
+          status: "error",
+          message: "Please fill all required fields.",
+          duration: 5000
+        })
       return;
     }
 
     if (isBirthday && !input.celebrantName.trim()) {
-      showMessage("Please enter the celebrant's name.");
+      showToast({
+        status: "error",
+        message: "Please enter the celebrant's name.",
+        duration: 5000
+        })
       return;
     }
 
     if (isIncident && !input.severity) {
-      showMessage("Please select the incident severity.");
+        showToast({
+          status: "error",
+          message: "Please select the incident severity.",
+          duration: 5000
+        })
       return;
     }
 
 
-    const startsAt = new Date(
-      `${input.date}T${input.time}:00+01:00`
+    // const startsAt = new Date(
+    //   `${input.date}T${input.time}:00+01:00`
+    // );
+    const startsAt = createDateInDeviceTimezone(
+      input.date,
+      input.time
     );
 
     if (Number.isNaN(startsAt.getTime())) {
-      showMessage("Please enter a valid event date and time.");
+        showToast({
+          status: "error",
+          message: "Please enter a valid event date and time.",
+          duration: 5000
+        })
       return;
     }
 
-    if (!currentFamilyId) {
-      showMessage("Please select a family before creating an event.");
+    if (!activeFamily) {
+        showToast({
+          status: "error",
+          message: "Please select a family before creating an event.",
+          duration: 5000
+        })
       return;
     }
 
     const recordType = isIncident ? "incident" : "event";
 
     const eventData = {
-      familyId: currentFamilyId,
+      familyId: activeFamily._id,
 
       recordType,
       eventType: input.eventType,
@@ -186,21 +215,40 @@ const EventForm = ({ event, onClick, familyId }) => {
       const res = await request.json();
 
       if (request.ok && res.status === "success") {
-        showMessage(
-          res.message || "Event created successfully.",
-          "success"
-        );
+
+         try {
+            await refreshEvents();
+          } catch (refreshError) {
+              console.error(
+                  "Event was created, but refreshing events failed:",
+                  refreshError
+              );
+        }
+        
+          showToast({
+            status: "success",
+            message: res.message || "Event created successfully.",
+            duration: 5000
+          })
 
         setSubmitted(false);
+        setAddEvent(false)
         navigate("/dashboard/events");
         return;
       }
 
-      showMessage(res.message || "Unable to save the event.");
+        showToast({
+          status: "error",
+          message: res.message || "Unable to save the event.",
+          duration: 5000
+        })
     } catch (error) {
-      showMessage(
-        error.message || "Something went wrong while saving the event."
-      );
+
+        showToast({
+          status: "error",
+          message: error.message || "Something went wrong while saving the event.",
+          duration: 5000
+        })
     } finally {
       setSubmitted(false);
     }
@@ -507,20 +555,7 @@ const EventForm = ({ event, onClick, familyId }) => {
         </form>
       </div>
 
-      {showAlert.show && (
-        <AlertToaster
-          show={showAlert.show}
-          message={showAlert.message}
-          status={showAlert.status}
-          duration={5000}
-          onClose={() =>
-            setShowAlert((prev) => ({
-              ...prev,
-              show: false,
-            }))
-          }
-        />
-      )}
+     
     </div>
   );
 };

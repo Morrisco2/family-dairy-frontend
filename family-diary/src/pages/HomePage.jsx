@@ -6,7 +6,6 @@ import ProfileCardSkeleton from "../component/loaders/skeletonComponent/ProfileC
 import TotalCardSkeleton from "../component/loaders/skeletonComponent/TotalCardSkeleton";
 import EventSection from "../component/EventsAndModals/EventSection";
 import EventDetailsModal from "../component/EventsAndModals/EventDetailsModal";
-import eventsDemoData from "../utilities/eventsDemoData";
 import { user, users } from "../utilities/userDemoData";
 import ListSkeleton from "../component/loaders/skeletonComponent/ListSkeleton";
 import SendWishForm from "../component/forms/SendWishForm";
@@ -14,10 +13,13 @@ import Button from "../component/Button";
 import baseUrl from "../utilities/BaseURL";
 import { apiFetch } from "../utilities/apiRequest";
 import { useToast } from "../context/ToastContext";
+import { useEvents } from "../context/EventContext";
 
 const HomePage = () => {
   let loaded = true;
   let empty = false;
+  const { events, loading, error } = useEvents()
+  
 
   const { showToast } = useToast()
 
@@ -94,55 +96,6 @@ const HomePage = () => {
 
 
 
-  const {
-    upComingBirthday,
-    upcomingEvents,
-    incidents,
-  } = useMemo(() => {
-    const now = new Date();
-
-    const validStartDate = (item) => {
-      if (!item.startsAt) return null;
-
-      const date = new Date(item.startsAt);
-
-      return Number.isNaN(date.getTime()) ? null : date;
-    };
-
-    const isUpcoming = (item) => {
-      const startDate = validStartDate(item);
-
-      return (
-        item.status === "scheduled" &&
-        startDate &&
-        startDate >= now
-      );
-    };
-
-    const calendarRecords = eventsDemoData.filter(
-      (item) => item.recordType === "event"
-    );
-
-    return {
-      upComingBirthday: calendarRecords.filter(
-        (item) =>
-          item.eventType === "birthday" &&
-          isUpcoming(item)
-      ),
-
-      upcomingEvents: calendarRecords.filter(
-        (item) =>
-          item.eventType !== "birthday" &&
-          isUpcoming(item)
-      ),
-
-      incidents: eventsDemoData.filter(
-        (item) => item.recordType === "incident"
-      ),
-    };
-  }, []);
-
-
   // const {
   //   upComingBirthday,
   //   upcomingEvents,
@@ -168,38 +121,160 @@ const HomePage = () => {
   //     );
   //   };
 
-  //   const isPast = (item) => {
-  //     const startDate = validStartDate(item);
-
-  //     return (
-  //       item.status === "completed" ||
-  //       (startDate && startDate < now)
-  //     );
-  //   };
-
-  //   const calendarRecords = eventsDemoData.filter((item) =>
-  //     ["event", "meeting", "birthday"].includes(item.recordType)
+  //   const calendarRecords = eventsDemoData.filter(
+  //     (item) => item.recordType === "event"
   //   );
 
   //   return {
   //     upComingBirthday: calendarRecords.filter(
   //       (item) =>
-  //         item.recordType === "birthday" &&
+  //         item.eventType === "birthday" &&
   //         isUpcoming(item)
   //     ),
 
   //     upcomingEvents: calendarRecords.filter(
   //       (item) =>
-  //         ["event", "meeting"].includes(item.recordType) &&
+  //         item.eventType !== "birthday" &&
   //         isUpcoming(item)
   //     ),
-
 
   //     incidents: eventsDemoData.filter(
   //       (item) => item.recordType === "incident"
   //     ),
   //   };
   // }, []);
+
+
+const {
+  upComingBirthday,
+  upcomingEvents,
+  incidents,
+} = useMemo(() => {
+  const now = new Date();
+
+  // Always work with an array.
+  const eventRecords = Array.isArray(events) ? events : [];
+
+  // Validate and convert event dates.
+  const getValidDate = (dateValue) => {
+    if (!dateValue) return null;
+
+    const date = new Date(dateValue);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+  };
+
+  // Check whether a record is scheduled and upcoming.
+  const isUpcoming = (item) => {
+    const startDate = getValidDate(item.startsAt);
+
+    return (
+      item.status === "scheduled" &&
+      startDate !== null &&
+      startDate >= now
+    );
+  };
+
+  // Sort upcoming records from nearest to furthest.
+  const sortByStartDate = (a, b) => {
+    return (
+      new Date(a.startsAt).getTime() -
+      new Date(b.startsAt).getTime()
+    );
+  };
+
+  // Sort incidents from most recently updated to oldest.
+  const sortIncidents = (a, b) => {
+    const dateA =
+      getValidDate(a.updatedAt) ||
+      getValidDate(a.createdAt) ||
+      new Date(0);
+
+    const dateB =
+      getValidDate(b.updatedAt) ||
+      getValidDate(b.createdAt) ||
+      new Date(0);
+
+    return dateB.getTime() - dateA.getTime();
+  };
+
+  // Upcoming birthdays.
+const birthdays = eventRecords
+  .filter(
+    (item) =>
+      item.recordType === "event" &&
+      item.eventType === "birthday" &&
+      isUpcoming(item)
+  )
+  .sort(sortByStartDate);
+
+  // Upcoming events and meetings.
+const upcoming = eventRecords
+  .filter(
+    (item) =>
+      ["event", "meeting"].includes(item.recordType) &&
+      item.eventType !== "birthday" &&
+      isUpcoming(item)
+  )
+  .sort(sortByStartDate);
+
+  // All incidents, sorted by latest update.
+  const incidentRecords = eventRecords
+    .filter((item) => item.recordType === "incident")
+    .sort(sortIncidents);
+
+  return {
+    upComingBirthday: birthdays,
+    upcomingEvents: upcoming,
+    incidents: incidentRecords,
+  };
+}, [events]);
+
+
+  
+  
+const renderEventSection = ({
+  title,
+  emptyText,
+  data,
+}) => {
+  if (loading) {
+    return (
+      <div>
+        <h2 className="text-2xl font-semibold text-[#2E5E99] mb-4">
+          {title}
+        </h2>
+
+        <ListSkeleton />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div>
+        <h2 className="text-2xl font-semibold text-[#2E5E99] mb-4">
+          {title}
+        </h2>
+
+        <p className="text-sm text-red-500 py-4">
+          Unable to load {title.toLowerCase()}. Please try again.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <EventSection
+      title={title}
+      emptyText={emptyText}
+      data={data}
+      loaded={true}
+      empty={data.length === 0}
+      onSelect={handleSelectEvent}
+    />
+  );
+};
 
 
   return (
@@ -224,69 +299,30 @@ const HomePage = () => {
           <TotalValueCard title="Total Incident" icon={<FaClipboardList />} />
         )}
       </div>
+      
+    <div className="mt-3">
+      {renderEventSection({
+        title: "Upcoming Birthday",
+        emptyText: "No Upcoming Birthday Found",
+        data: upComingBirthday,
+      })}
+    </div>
 
-      <div className="mt-3">
-        {!loaded ? (
-          <div>
-            <h2 className="text-2xl font-semibold text-[#2E5E99] mb-4">Upcoming Birthday</h2>
-            <ListSkeleton />
-          </div>
-        ) : (
-          <div>
-            <EventSection
-              title="Upcoming Birthday"
-              emptyText="No Upcoming Birthday Found"
-              data={upComingBirthday}
-              loaded={true}
-              empty={upComingBirthday.length === 0}
-              onSelect={handleSelectEvent}
-            />
-          </div>
-        )}
-      </div>
+    <div className="mt-3">
+      {renderEventSection({
+        title: "Upcoming Events",
+        emptyText: "No Upcoming Event Found",
+        data: upcomingEvents,
+      })}
+    </div>
 
-      <div className="mt-3">
-        {!loaded ? (
-          <div>
-            <h2 className="text-2xl font-semibold text-[#2E5E99] mb-4">Upcoming Events</h2>
-            <ListSkeleton />
-          </div>
-        ) : (
-          <div>
-            <EventSection
-              title="Upcoming Events"
-              emptyText="No Upcoming Event Found"
-              data={upcomingEvents}
-              loaded={true}
-              empty={upcomingEvents.length === 0}
-              onSelect={handleSelectEvent}
-            />
-
-          </div>
-        )}
-      </div>
-
-      <div className="mt-3">
-        {!loaded ? (
-          <div>
-            <h2 className="text-2xl font-semibold text-[#2E5E99] mb-4">Incidents</h2>
-            <ListSkeleton />
-          </div>
-        ) : (
-          <div>
-            <EventSection
-              title="Incidents"
-              emptyText="No Incident Found"
-              data={incidents}
-              loaded={true}
-              empty={incidents.length === 0}
-              onSelect={handleSelectEvent}
-            />
-
-
-          </div>
-        )}
-      </div>
+    <div className="mt-3">
+      {renderEventSection({
+        title: "Incidents",
+        emptyText: "No Incident Found",
+        data: incidents,
+      })}
+    </div>
 
 
       <EventDetailsModal event={selectedEvent} onClose={handleCloseModal} />

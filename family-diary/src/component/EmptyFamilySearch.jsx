@@ -106,7 +106,7 @@ const EmptyFamilySearch = ({text}) => {
           duration: 0.5,
         }}
         className="text-center mt-2">
-        <h2 className="text-2xl font-bold text-[#2E5E99]">{text}</h2>
+        <p className=" font-bold text-[#2E5E99] mt-5">{text}</p>
 
         
       </motion.div>

@@ -30,17 +30,19 @@ import JoinFamilyPage from "./JoinFamilyPage";
 
 const MyProfilePage = () => {
   const navigate = useNavigate();
+
   const {
-    families = [],
-    selectedFamilyId,
-    setSelectedFamilyId,
-    selectedFamily,
+  families = [],
+  activeFamily,
+  refreshFamilies,
   } = useContext(FamilyContext);
+  
   const [editPicture, setEditPicture] = useState(false);
   const [editDetail, setEditDetail] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [profile, setProfile] = useState(null);
   const [showAllFamilies, setShowAllFamilies] = useState(false);
+  const [switchingFamilyId, setSwitchingFamilyId] = useState(null);
 
   const [input, setInput] = useState({
     name: "",
@@ -354,6 +356,63 @@ const MyProfilePage = () => {
 
   }
 
+
+  // SWITCH FAMILY HANDLER
+  const handleSwitchFamily = async (familyId) => {
+  if (
+    !familyId ||
+    String(familyId) === String(activeFamily?._id) ||
+    switchingFamilyId
+  ) {
+    return;
+  }
+
+  setSwitchingFamilyId(String(familyId));
+
+  try {
+    const request = await apiFetch(
+      `${baseUrl}/family/switch-family`,
+      {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ familyId }),
+      }
+    );
+
+    const res = await request.json();
+
+    if (
+      !request.ok ||
+      res.success === false ||
+      res.status === "error"
+    ) {
+      throw new Error(
+        res.message || "Unable to switch family. Please try again."
+      );
+    }
+
+    await refreshFamilies("", false);
+
+    showToast({
+      status: "success",
+      message: res.message || "Active family switched successfully.",
+      duration: 5000,
+    });
+
+  } catch (error) {
+    showToast({
+      status: "error",
+      message: error.message || "Unable to switch family.",
+      duration: 5000,
+    });
+  } finally {
+    setSwitchingFamilyId(null);
+  }
+};
+
   return (
     <div className="px-4 py-5 pb-44 md:pb-10 flex flex-col gap-5">
       <div>
@@ -413,10 +472,10 @@ const MyProfilePage = () => {
                 </span>
               </div>
 
-              {selectedFamily ? (
+              {activeFamily ? (
                 <div>
                   <h2 className="text-lg font-semibold text-gray-700">
-                    {selectedFamily.familyName}
+                    {activeFamily.familyName}
                   </h2>
 
                   <p className="text-xs text-gray-500 mt-1">
@@ -438,8 +497,8 @@ const MyProfilePage = () => {
               </h2>
 
               {(() => {
-                const otherFamilies = families.filter(
-                  (family) => family._id !== selectedFamilyId
+               const otherFamilies = families.filter(
+                  (family) => String(family._id) !== String(activeFamily?._id)
                 );
 
                 const shouldCollapse = otherFamilies.length > 3;
@@ -455,7 +514,7 @@ const MyProfilePage = () => {
                 const renderFamilyCard = (family) => (
                   <div
                     key={family._id}
-                    className=" flex justify-between items-center gap-3 px-4 py-4 rounded-2xl"
+                    className=" flex justify-between items-center gap-3  py-4 rounded-2xl"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="bg-[#2E5E99] text-white rounded-full w-10 h-10 flex items-center justify-center shrink-0">
@@ -478,8 +537,9 @@ const MyProfilePage = () => {
                     <Button
                       long={false}
                       primary
-                      text="Switch To"
-                      onClick={() => setSelectedFamilyId(family._id)}
+                      text={`${switchingFamilyId === String(family._id)?"switching...":"Switch"}`}
+                      loading={switchingFamilyId === String(family._id)}
+                      onClick={() => handleSwitchFamily(family._id)}
                     />
                   </div>
                 );

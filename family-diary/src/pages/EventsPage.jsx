@@ -64,6 +64,7 @@ const EventsPage = () => {
             addBtn
             title="Events"
             onClick={() => setAddEvent(true)}
+            setAddEvent={setAddEvent}
           />
         ) : (
           <div className="mb-8">

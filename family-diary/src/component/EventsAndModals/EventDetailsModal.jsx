@@ -118,6 +118,7 @@ const EventDetailsModal = ({ event, onClose }) => {
   const displayStatus = getDisplayStatus(event);
 
   const reporterName = getReporterName(event.reportedBy);
+  
 
   const handleClose = () => {
     setShowDeleteDialog(false);

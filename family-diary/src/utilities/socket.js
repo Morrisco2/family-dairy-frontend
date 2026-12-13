@@ -15,10 +15,7 @@ const socket = io(socketOrigin, {
   timeout: 20000
 });
 
-socket.on("connect", () => {
-  console.log("Socket connected:", socket.id);
-  console.log("Socket transport:", socket.io.engine.transport.name);
-});
+socket.on("connect", () => {});
 
 socket.on("disconnect", (reason) => {
   console.warn("Socket disconnected:", reason);
@@ -35,7 +32,6 @@ socket.on("connect_error", (error) => {
 });
 
 socket.on("newNotification", (notification) => {
-  console.log("Socket received newNotification:", notification);
 });
 
 // Reconnect after the authentication session has been refreshed.
@@ -48,66 +44,3 @@ if (typeof window !== "undefined") {
 }
 
 export default socket;
-
-
-
-
-
-
-// import { io } from "socket.io-client";
-// import baseUrl from "./BaseURL";
-
-// const socketOrigin = new URL(baseUrl).origin;
-
-// const socket = io(socketOrigin, {
-//   withCredentials: true,
-//   autoConnect: false,
-//   transports: ["websocket"]
-// });
-
-// // Listen for successful connections
-// socket.on("connect", () => {
-//   console.log("Socket connected:", socket.id);
-// });
-
-// // Listen for disconnections
-// socket.on("disconnect", (reason) => {
-//   console.log("Socket disconnected:", reason);
-// });
-
-// // Listen for connection errors
-// socket.on("connect_error", (error) => {
-//   console.error("Socket connection error:", error.message);
-// });
-
-
-// socket.onAny((event, ...args) => {
-//   console.log("Socket event received:", event, args);
-// });
-
-
-// socket.on("reconnect_attempt", (attempt) => {
-//   console.log("Socket reconnect attempt:", attempt);
-// });
-
-// socket.on("reconnect", (attempt) => {
-//   console.log("Socket reconnected after attempts:", attempt);
-// });
-
-// socket.onAny((event, ...args) => {
-//   console.log("Socket event received:", event, args);
-// });
-
-
-// // Reconnect when the user's session has been refreshed
-// if (typeof window !== "undefined") {
-//   window.addEventListener("family-diary:session-refreshed", () => {
-//     if (!socket.connected) {
-//       socket.connect();
-//     }
-//   });
-// }
-
-
-
-// export default socket;
