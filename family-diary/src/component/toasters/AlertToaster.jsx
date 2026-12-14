@@ -27,7 +27,7 @@ const AlertToaster = ({
           animate={{ opacity: 1, y: 20 }}
           exit={{ opacity: 0, y: -40 }}
           transition={{ duration: 0.3 }}
-          className="fixed left-1/2 top-0 z-[9999] -translate-x-1/2"
+          className="fixed left-1/2 top-0 z-[99999] -translate-x-1/2"
         >
           <div
             className={`relative flex min-w-72 max-w-96 justify-between overflow-hidden rounded-xl px-4 py-4 shadow-xl ${status === "success"

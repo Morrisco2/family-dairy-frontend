@@ -1,16 +1,19 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../Button";
-import AlertToaster from "../toasters/AlertToaster";
 import baseUrl from "../../utilities/BaseURL";
 import { apiFetch } from "../../utilities/apiRequest";
-
-const TIMEZONE = "Africa/Lagos";
+import { useFamily } from "../../context/FamilyContext";
+import { useToast } from "../../context/ToastContext";
+import { useEvents } from "../../context/EventContext.jsx";
+// const TIMEZONE = "Africa/Lagos";
+const TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 const getDateAndTime = (startsAt, timezone = TIMEZONE) => {
   if (!startsAt) {
     return { date: "", time: "" };
   }
+
 
   const date = new Date(startsAt);
 
@@ -46,8 +49,23 @@ const getDateAndTime = (startsAt, timezone = TIMEZONE) => {
   };
 };
 
-const EventForm = ({ event, onClick, familyId }) => {
+const createDateInDeviceTimezone = (date, time) => {
+  const localDate = new Date(`${date}T${time}:00`);
+
+  if (Number.isNaN(localDate.getTime())) {
+    return null;
+  }
+
+  return localDate;
+};
+
+const EventForm = ({ event, onClick, familyId, setAddEvent }) => {
   const navigate = useNavigate();
+  const { activeFamily } = useFamily()
+  const { refreshEvents } = useEvents();
+  const isEditing = Boolean(event?._id);
+
+
   const currentFamilyId = familyId || (typeof event?.family === "string" ? event.family : event?.family?._id);
 
   const existingRecordType = event?.recordType || event?.type || "event";
@@ -63,12 +81,7 @@ const EventForm = ({ event, onClick, familyId }) => {
 
   const [submitted, setSubmitted] = useState(false);
 
-  const [showAlert, setShowAlert] = useState({
-    show: false,
-    message: "",
-    status: "",
-  });
-
+  const { showToast } = useToast()
   const [input, setInput] = useState({
     title: event?.title ?? "",
     eventType: existingEventType,
@@ -94,16 +107,159 @@ const EventForm = ({ event, onClick, familyId }) => {
     }));
   };
 
-  const showMessage = (message, status = "failed") => {
-    setShowAlert({
-      show: true,
-      message,
-      status,
-    });
-  };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  // const handleSubmit = async (event) => {
+  //   event.preventDefault();
+
+  //   if (
+  //     !input.title.trim() ||
+  //     !input.eventType ||
+  //     !input.date ||
+  //     !input.time ||
+  //     !input.description.trim()
+  //   ) {
+  //       showToast({
+  //         status: "error",
+  //         message: "Please fill all required fields.",
+  //         duration: 5000
+  //       })
+  //     return;
+  //   }
+
+  //   if (isBirthday && !input.celebrantName.trim()) {
+  //     showToast({
+  //       status: "error",
+  //       message: "Please enter the celebrant's name.",
+  //       duration: 5000
+  //       })
+  //     return;
+  //   }
+
+  //   if (isIncident && !input.severity) {
+  //       showToast({
+  //         status: "error",
+  //         message: "Please select the incident severity.",
+  //         duration: 5000
+  //       })
+  //     return;
+  //   }
+
+
+  //   // const startsAt = new Date(
+  //   //   `${input.date}T${input.time}:00+01:00`
+  //   // );
+  //   const startsAt = createDateInDeviceTimezone(
+  //     input.date,
+  //     input.time
+  //   );
+
+  //   if (Number.isNaN(startsAt.getTime())) {
+  //       showToast({
+  //         status: "error",
+  //         message: "Please enter a valid event date and time.",
+  //         duration: 5000
+  //       })
+  //     return;
+  //   }
+
+  //   if (!activeFamily) {
+  //       showToast({
+  //         status: "error",
+  //         message: "Please select a family before creating an event.",
+  //         duration: 5000
+  //       })
+  //     return;
+  //   }
+
+  //   const recordType = isIncident ? "incident" : "event";
+
+  //   const eventData = {
+  //     familyId: activeFamily._id,
+
+  //     recordType,
+  //     eventType: input.eventType,
+  //     title: input.title.trim(),
+  //     description: input.description.trim(),
+  //     venue: input.venue.trim(),
+  //     startsAt: startsAt.toISOString(),
+  //     timezone: TIMEZONE,
+  //     status: event?.status || "scheduled",
+  //   };
+
+  //   // Add only the fields relevant to the selected record type.
+  //   if (isBirthday) {
+  //     eventData.celebrantName = input.celebrantName.trim();
+
+  //     if (input.ageAtEvent !== "") {
+  //       eventData.ageAtEvent = Number(input.ageAtEvent);
+  //     }
+  //   }
+
+  //   if (isIncident) {
+  //     eventData.severity = input.severity;
+  //   }
+
+  //   setSubmitted(true);
+
+  //   try {
+  //     const request = await apiFetch(
+  //       `${baseUrl}/family/create-event`,
+  //       {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify(eventData),
+  //       }
+  //     );
+
+  //     const res = await request.json();
+
+  //     if (request.ok && res.status === "success") {
+
+  //        try {
+  //           await refreshEvents();
+  //         } catch (refreshError) {
+  //             console.error(
+  //                 "Event was created, but refreshing events failed:",
+  //                 refreshError
+  //             );
+  //       }
+
+  //         showToast({
+  //           status: "success",
+  //           message: res.message || "Event created successfully.",
+  //           duration: 5000
+  //         })
+
+  //       setSubmitted(false);
+  //       setAddEvent(false)
+  //       navigate("/dashboard/events");
+  //       return;
+  //     }
+
+  //       showToast({
+  //         status: "error",
+  //         message: res.message || "Unable to save the event.",
+  //         duration: 5000
+  //       })
+  //   } catch (error) {
+
+  //       showToast({
+  //         status: "error",
+  //         message: error.message || "Something went wrong while saving the event.",
+  //         duration: 5000
+  //       })
+  //   } finally {
+  //     setSubmitted(false);
+  //   }
+  // };
+
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (submitted) return;
 
     if (
       !input.title.trim() ||
@@ -112,40 +268,62 @@ const EventForm = ({ event, onClick, familyId }) => {
       !input.time ||
       !input.description.trim()
     ) {
-      showMessage("Please fill all required fields.");
+      showToast({
+        status: "error",
+        message: "Please fill all required fields.",
+        duration: 5000,
+      });
       return;
     }
 
     if (isBirthday && !input.celebrantName.trim()) {
-      showMessage("Please enter the celebrant's name.");
+      showToast({
+        status: "error",
+        message: "Please enter the celebrant's name.",
+        duration: 5000,
+      });
       return;
     }
 
     if (isIncident && !input.severity) {
-      showMessage("Please select the incident severity.");
+      showToast({
+        status: "error",
+        message: "Please select the incident severity.",
+        duration: 5000,
+      });
       return;
     }
 
+    const familyId =
+      activeFamily?._id || currentFamilyId;
 
-    const startsAt = new Date(
-      `${input.date}T${input.time}:00+01:00`
+    if (!familyId) {
+      showToast({
+        status: "error",
+        message: "Please select a family before saving an event.",
+        duration: 5000,
+      });
+      return;
+    }
+
+    const startsAt = createDateInDeviceTimezone(
+      input.date,
+      input.time
     );
 
-    if (Number.isNaN(startsAt.getTime())) {
-      showMessage("Please enter a valid event date and time.");
+    if (!startsAt || Number.isNaN(startsAt.getTime())) {
+      showToast({
+        status: "error",
+        message: "Please enter a valid event date and time.",
+        duration: 5000,
+      });
       return;
     }
 
-    if (!currentFamilyId) {
-      showMessage("Please select a family before creating an event.");
-      return;
-    }
-
-    const recordType = isIncident ? "incident" : "event";
+    const recordType = input.eventType === "incident" ? "incident" : "event";
 
     const eventData = {
-      familyId: currentFamilyId,
-
+      familyId,
       recordType,
       eventType: input.eventType,
       title: input.title.trim(),
@@ -156,7 +334,7 @@ const EventForm = ({ event, onClick, familyId }) => {
       status: event?.status || "scheduled",
     };
 
-    // Add only the fields relevant to the selected record type.
+    // Add birthday-specific information.
     if (isBirthday) {
       eventData.celebrantName = input.celebrantName.trim();
 
@@ -169,38 +347,73 @@ const EventForm = ({ event, onClick, familyId }) => {
       eventData.severity = input.severity;
     }
 
+    const isEditing = Boolean(event?._id);
+
+    const requestUrl = isEditing
+      ? `${baseUrl}/family/update-event/${event._id}`
+      : `${baseUrl}/family/create-event`;
+
+    const requestMethod = isEditing ? "PATCH" : "POST";
+
     setSubmitted(true);
 
     try {
-      const request = await apiFetch(
-        `${baseUrl}/family/create-event`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(eventData),
-        }
-      );
+      const request = await apiFetch(requestUrl, {
+        method: requestMethod,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(eventData),
+      });
 
       const res = await request.json();
 
-      if (request.ok && res.status === "success") {
-        showMessage(
-          res.message || "Event created successfully.",
-          "success"
-        );
-
-        setSubmitted(false);
-        navigate("/dashboard/events");
+      if (!request.ok || res.status !== "success") {
+        showToast({
+          status: "error",
+          message: res.message || "Unable to save the event.",
+          duration: 5000,
+        });
         return;
       }
 
-      showMessage(res.message || "Unable to save the event.");
+      try {
+        await refreshEvents();
+      } catch (refreshError) {
+        console.error(
+          "Event saved, but refreshing events failed:",
+          refreshError
+        );
+      }
+
+      showToast({
+        status: "success",
+        message:
+          res.message ||
+          (isEditing
+            ? "Event updated successfully."
+            : "Event created successfully."),
+        duration: 5000,
+      });
+
+      if (isEditing) {
+        onClick?.();
+      } else {
+        setAddEvent?.(false);
+        navigate("/dashboard/events");
+      }
+
     } catch (error) {
-      showMessage(
-        error.message || "Something went wrong while saving the event."
-      );
+      console.error("Event submission error:", error);
+
+      showToast({
+        status: "error",
+        message:
+          error.message ||
+          "Something went wrong while saving the event.",
+        duration: 5000,
+      });
+
     } finally {
       setSubmitted(false);
     }
@@ -507,23 +720,9 @@ const EventForm = ({ event, onClick, familyId }) => {
         </form>
       </div>
 
-      {showAlert.show && (
-        <AlertToaster
-          show={showAlert.show}
-          message={showAlert.message}
-          status={showAlert.status}
-          duration={5000}
-          onClose={() =>
-            setShowAlert((prev) => ({
-              ...prev,
-              show: false,
-            }))
-          }
-        />
-      )}
+
     </div>
   );
 };
 
 export default EventForm;
-
