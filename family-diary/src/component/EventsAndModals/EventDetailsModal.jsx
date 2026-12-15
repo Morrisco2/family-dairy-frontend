@@ -97,7 +97,6 @@ const getReporterName = (reportedBy) => {
   return (
     reportedBy.username ||
     reportedBy.name ||
-    reportedBy.fullName ||
     ""
   );
 };
