@@ -720,7 +720,6 @@ const EventForm = ({ event, onClick, familyId, setAddEvent }) => {
         </form>
       </div>
 
-
     </div>
   );
 };

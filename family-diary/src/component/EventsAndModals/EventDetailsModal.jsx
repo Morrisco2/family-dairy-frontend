@@ -145,6 +145,7 @@ const EventDetailsModal = ({ event, onClose, currentUser }) => {
   const displayStatus = getDisplayStatus(event);
 
   const reporterName = getReporterName(event.reportedBy);
+  
 
 
   const handleClose = () => {
