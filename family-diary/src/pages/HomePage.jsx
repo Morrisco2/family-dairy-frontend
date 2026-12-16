@@ -14,19 +14,13 @@ import baseUrl from "../utilities/BaseURL";
 import { apiFetch } from "../utilities/apiRequest";
 import { useToast } from "../context/ToastContext";
 import { useEvents } from "../context/EventContext";
-<<<<<<< HEAD
 import { useUser } from "../context/UserContext";
-=======
->>>>>>> origin/dev
 
 const HomePage = () => {
   let loaded = true;
   let empty = false;
   const { events, loading, error } = useEvents()
-<<<<<<< HEAD
   const {currentUser, userLoading} = useUser()
-=======
->>>>>>> origin/dev
   
 
   const { showToast } = useToast()

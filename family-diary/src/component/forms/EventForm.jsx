@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../Button";
 import baseUrl from "../../utilities/BaseURL";
@@ -6,7 +6,6 @@ import { apiFetch } from "../../utilities/apiRequest";
 import { useFamily } from "../../context/FamilyContext";
 import { useToast } from "../../context/ToastContext";
 import { useEvents } from "../../context/EventContext.jsx";
-// const TIMEZONE = "Africa/Lagos";
 const TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 const getDateAndTime = (startsAt, timezone = TIMEZONE) => {
@@ -107,153 +106,6 @@ const EventForm = ({ event, onClick, familyId, setAddEvent }) => {
     }));
   };
 
-
-  // const handleSubmit = async (event) => {
-  //   event.preventDefault();
-
-  //   if (
-  //     !input.title.trim() ||
-  //     !input.eventType ||
-  //     !input.date ||
-  //     !input.time ||
-  //     !input.description.trim()
-  //   ) {
-  //       showToast({
-  //         status: "error",
-  //         message: "Please fill all required fields.",
-  //         duration: 5000
-  //       })
-  //     return;
-  //   }
-
-  //   if (isBirthday && !input.celebrantName.trim()) {
-  //     showToast({
-  //       status: "error",
-  //       message: "Please enter the celebrant's name.",
-  //       duration: 5000
-  //       })
-  //     return;
-  //   }
-
-  //   if (isIncident && !input.severity) {
-  //       showToast({
-  //         status: "error",
-  //         message: "Please select the incident severity.",
-  //         duration: 5000
-  //       })
-  //     return;
-  //   }
-
-
-  //   // const startsAt = new Date(
-  //   //   `${input.date}T${input.time}:00+01:00`
-  //   // );
-  //   const startsAt = createDateInDeviceTimezone(
-  //     input.date,
-  //     input.time
-  //   );
-
-  //   if (Number.isNaN(startsAt.getTime())) {
-  //       showToast({
-  //         status: "error",
-  //         message: "Please enter a valid event date and time.",
-  //         duration: 5000
-  //       })
-  //     return;
-  //   }
-
-  //   if (!activeFamily) {
-  //       showToast({
-  //         status: "error",
-  //         message: "Please select a family before creating an event.",
-  //         duration: 5000
-  //       })
-  //     return;
-  //   }
-
-  //   const recordType = isIncident ? "incident" : "event";
-
-  //   const eventData = {
-  //     familyId: activeFamily._id,
-
-  //     recordType,
-  //     eventType: input.eventType,
-  //     title: input.title.trim(),
-  //     description: input.description.trim(),
-  //     venue: input.venue.trim(),
-  //     startsAt: startsAt.toISOString(),
-  //     timezone: TIMEZONE,
-  //     status: event?.status || "scheduled",
-  //   };
-
-  //   // Add only the fields relevant to the selected record type.
-  //   if (isBirthday) {
-  //     eventData.celebrantName = input.celebrantName.trim();
-
-  //     if (input.ageAtEvent !== "") {
-  //       eventData.ageAtEvent = Number(input.ageAtEvent);
-  //     }
-  //   }
-
-  //   if (isIncident) {
-  //     eventData.severity = input.severity;
-  //   }
-
-  //   setSubmitted(true);
-
-  //   try {
-  //     const request = await apiFetch(
-  //       `${baseUrl}/family/create-event`,
-  //       {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //         body: JSON.stringify(eventData),
-  //       }
-  //     );
-
-  //     const res = await request.json();
-
-  //     if (request.ok && res.status === "success") {
-
-  //        try {
-  //           await refreshEvents();
-  //         } catch (refreshError) {
-  //             console.error(
-  //                 "Event was created, but refreshing events failed:",
-  //                 refreshError
-  //             );
-  //       }
-
-  //         showToast({
-  //           status: "success",
-  //           message: res.message || "Event created successfully.",
-  //           duration: 5000
-  //         })
-
-  //       setSubmitted(false);
-  //       setAddEvent(false)
-  //       navigate("/dashboard/events");
-  //       return;
-  //     }
-
-  //       showToast({
-  //         status: "error",
-  //         message: res.message || "Unable to save the event.",
-  //         duration: 5000
-  //       })
-  //   } catch (error) {
-
-  //       showToast({
-  //         status: "error",
-  //         message: error.message || "Something went wrong while saving the event.",
-  //         duration: 5000
-  //       })
-  //   } finally {
-  //     setSubmitted(false);
-  //   }
-  // };
 
 
   const handleSubmit = async (e) => {

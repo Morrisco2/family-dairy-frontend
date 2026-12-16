@@ -30,10 +30,11 @@ import NetworkBanner from "./component/network/NetworkBanner";
 import LegalAndPolicies from "./pages/legal/LegalAndPolicies";
 import RequireNoFamily from "./component/guards/RequireNoFamily";
 import RequireApprovedFamily from "./component/guards/RequireApprovedFamily";
+import ErrorPage from "./pages/ErrorPage";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route>
+    <Route errorElement={<ErrorPage />}>
       <Route element={<AnimatedLayout />}>
         <Route path="/" index element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
